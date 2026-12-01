@@ -1,0 +1,236 @@
+cmd_type(field1),cmd_type_label[INFERRED],payload_oneof_field,payload_msg_dex_class,cmd_id(field2),subpayload_fields[OBSERVED],example_callers[OBSERVED],status
+1,ACCOUNT_BIND (auth worker scope),3,u40,,,LocalWearBinderV2#s | PSKWearBinderV2#P,OBSERVED(request build site); semantics INFERRED from caller names
+1,ACCOUNT_BIND (auth worker scope),3,u40,0,,WearBinderV1#getBindStatus,OBSERVED(request build site); semantics INFERRED from caller names
+1,ACCOUNT_BIND (auth worker scope),3,u40,1,,WearBinderV1#getBindInfo,OBSERVED(request build site); semantics INFERRED from caller names
+1,ACCOUNT_BIND (auth worker scope),3,u40,2,u40.f5:r60,WearBinderV1#sendBindResult,OBSERVED(request build site); semantics INFERRED from caller names
+1,ACCOUNT_BIND (auth worker scope),3,u40,17,u40.f11:x60,WearBinderV2#h | WearOSBinderV2#getBindInfo,OBSERVED(request build site); semantics INFERRED from caller names
+1,ACCOUNT_BIND (auth worker scope),3,u40,18,u40.f13:o60; u40.f17:s50,LocalWearBinderV2#p | PSKWearBinderV2#S,OBSERVED(request build site); semantics INFERRED from caller names
+1,ACCOUNT_BIND (auth worker scope),3,u40,19,u40.f15:d60; u40.f19:p50,LocalWearBinderV2#r | PSKWearBinderV2#O,OBSERVED(request build site); semantics INFERRED from caller names
+1,ACCOUNT_BIND (auth worker scope),3,u40,25,u40.f29:u60,LocalWearBinderV2#q | PSKWearBinderV2#N,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,0,,BluetoothDeviceBinder#unbind$suspendImpl,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,1,,TransportActivity#sendPacket | BatterySyncer#syncData | DeviceBasicStatusDataHandler#syncBattery,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,2,,BluetoothDeviceModel#readWatchInfo | DeviceModelClient#readBleWatchInfo | FaceBleInfoViewModel#checkDeviceVersion,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,3,hhg.f4:khg,TimeSyncer#syncData | BlueToothSender#syncTime,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,4,hhg.f6:kgg,EcoDeviceSender#notifyForceUpgrade | DeviceSender#notifyForceUpgrade,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,5,hhg.f16:wgg,EcoDeviceSender#prepareOta | DeviceSender#prepareOta,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,6,hhg.f20:ngg,DeviceSettingsSyncer#syncBluetoothLanguage,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,7,,PhotoSetViewModel#getHIDStatus,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,8,hhg.f15:mgg,TransportViewModel#sendHidData | PhotoSetViewModel#setHIDStatus,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,9,,UnWearSettingViewModel#getUnWearSettings | fz2#pinStatus,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,10,,NightModeSetViewModel#getBleSetting,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,11,hhg.f23:sgg,NightModeSetViewModel#syncBle,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,14,,DeviceSettingsSyncer#syncZenModeMode | SwitchWearModeHelper#getWearMode | ZenModeViewModel$getZenModeSyncWithPhone$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,15,hhg.f35:jhg,DeviceTabV4ViewModel#switchAccessoryMode | SwitchWearModeHelper#setWearMode | SwitchWearModeViewModel#setWearMode,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,17,,FindPhoneHelperImpl#sendStopEvent2Device,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,18,,FindDeviceViewModel$findDevice$1$1#invokeSuspend | FindDeviceViewModel$stopFindDevice$1$1#invokeSuspend | DeviceSettingsXmsImpl#startFindDevice,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,19,,AuthorizeUnlockViewModel$getBleSwitch$2#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,20,hhg.f22:zfg,AuthorizeUnlockViewModel$setBleSwitch$2#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,21,hhg.f19:ogg,SetUnWearPwdViewModel$setUnWearEnable$1$1$1#invokeSuspend | UnWearSettingViewModel#setUnWearEnable,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,23,hhg.f11:mhg,ZenUtils$postSyncZenMode$2#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,24,,ScreenWakeForBleViewModel#getWristScreenInfo,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,25,hhg.f7:zhg,ScreenWakeForBleViewModel#setWristScreenInfo,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,27,,DirectCardViewModel#setWidget,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,28,,DirectCardViewModel#getWidgetSetting,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,29,,AppSortViewModel#getAppList,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,30,,AppSortViewModel#setAppSort,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,31,,AppLayoutSettingViewModel#getAppLayout | AppLayoutSettingViewModel#getWatchAppLayoutSetting,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,32,hhg.f12:dhg,BleShortcutViewModel#setDownButton,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,35,,BleShortcutViewModel#loadData,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,38,,BleShortcutViewModel#getSupportShortcutList,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,39,,SportSortViewModel#loadSportSortItem | WidgetGroupManager#loadSportListFromDevice,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,40,,SportSortViewModel#setSportSortItem,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,41,hhg.f18:yfg,AppLayoutSettingViewModel#setAppLayout,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,44,hhg.f37:ugg,PhoneMuteManager#syncBluetoothMuteMode,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,46,,VibrateModeAddViewModel$isNameHas$1$1#invokeSuspend | VibrateModeListViewModel$loadBLEModeSettingList$1$1#invokeSuspend | VibrateModeSetViewModel$getBleCustomerVibrateList$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,47,hhg.f39:rhg,VibrateModeListViewModel#setBleDefault | VibrateModeSetViewModel#setBleDefault | VibrateModeSetViewModel$setBleVibrate$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,51,,WidgetGroupManager#loadWidgetGroupList,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,52,,WidgetGroupManager#setWidgetGroupListToDevice,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,53,,WidgetGroupManager#getWidgetV2SupportedList$lambda$5,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,58,hhg.f40:ohg,VibrateModeAddViewModel$addBleVibrate$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,59,hhg.f41:phg,VibrateModeAddViewModel$testBleVibrate$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,60,hhg.f40:ohg,VibrateModeSetViewModel$renameBleVibrate$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,61,,VibrateModeSetViewModel$removeBleVibrate$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,62,,MusicSettingsViewModel$getDeviceStorageInfo$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,63,,ConnectNewPhoneViewModel#sendConnectNewPhone2Device,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,64,hhg.f45:tgg,ZenUtils$postDeviceNoPermission$2#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,65,,AODSettingViewModel$getAODSetting$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,66,hhg.f11:mhg,AODSettingViewModel$updateAODSetting$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,67,hhg.f46:pgg,FaceLowLatencyRequester#requestLowLatency,OBSERVED(request build site); semantics INFERRED from caller names
+2,SYSTEM,4,hhg,80,hhg.f50:chg,DeviceLogFunction#opt | DeviceLogFunction#pullLogInfo | UploadDeviceLogUtils#loadDeviceInfo,OBSERVED(request build site); semantics INFERRED from caller names
+4,WATCHFACE,6,qyh,0,,FaceHelperImpl#syncLocalFace | FaceSyncerImpl#syncData,OBSERVED(request build site); semantics INFERRED from caller names
+4,WATCHFACE,6,qyh,1,,WatchFaceFunction#setFace | DebugFaceActivity#setFace | FaceDesignerViewModel#setFace,OBSERVED(request build site); semantics INFERRED from caller names
+4,WATCHFACE,6,qyh,2,,FaceBleInfoViewModel#deleteFace | FaceDetailViewModel#deleteFace | FaceEditViewModel#deleteFace,OBSERVED(request build site); semantics INFERRED from caller names
+4,WATCHFACE,6,qyh,3,,FaceWearOsInfoViewModel#removeFacePhoto,OBSERVED(request build site); semantics INFERRED from caller names
+4,WATCHFACE,6,qyh,4,qyh.f6:oyh,WatchFaceFunction#installFace | DebugFaceActivity#installFace | FaceInstallBleImpl#preInstall,OBSERVED(request build site); semantics INFERRED from caller names
+4,WATCHFACE,6,qyh,6,,DebugFaceViewModel#deleteFaces | FaceSyncerImpl#removeUnavailableFacesByGroup,OBSERVED(request build site); semantics INFERRED from caller names
+4,WATCHFACE,6,qyh,10,,FaceFunView#getDataList,OBSERVED(request build site); semantics INFERRED from caller names
+4,WATCHFACE,6,qyh,11,qyh.f12:kyh,AFlashWatchFaceManager#createEditRequestPacket | FaceBleInfoViewModel#requestEdit | FaceEditViewModel#requestEdit,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,0,,fz2#c,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,1,kjb.f2:jjb,fz2#n | fz2#r,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,2,kjb.f4:ejb,fz2#o,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,3,,fz2#f,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,4,,fz2#e,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,5,,fz2#j,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,6,,fz2#i,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,7,kjb.f7:bjb,fz2#p,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,8,,fz2#a,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,10,,fz2#t,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,11,,fz2#l,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,13,kjb.f12:fjb,fz2#b,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,14,kjb.f12:fjb,fz2#h,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,16,,fz2#v,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,18,kjb.f15:ojb,fz2#q,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,19,,fz2#x,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,20,,fz2#m,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,21,,AutoSwitchCardViewModel$loadConfig$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+5,NFC,7,kjb,22,,AutoSwitchCardViewModel$setAidList$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+7,NOTIFICATION_SMS,9,pnb,,,BleSmsReplyViewModel#createPacket,OBSERVED(request build site); semantics INFERRED from caller names
+7,NOTIFICATION_SMS,9,pnb,0,,NotificationDebugActivity#alertCall | NotificationDebugActivity#sendNotificationToDevice,OBSERVED(request build site); semantics INFERRED from caller names
+7,NOTIFICATION_SMS,9,pnb,1,,NotificationDebugActivity#alertPhoneInCallStop | NotificationDebugActivity#sendRemoveNotificationToDevice | BleNotifyModel#missPhoneCall,OBSERVED(request build site); semantics INFERRED from caller names
+7,NOTIFICATION_SMS,9,pnb,9,,BleSmsReplyViewModel#getSmsList,OBSERVED(request build site); semantics INFERRED from caller names
+7,NOTIFICATION_SMS,9,pnb,11,,BleSmsReplyViewModel#doDeleteSms,OBSERVED(request build site); semantics INFERRED from caller names
+7,NOTIFICATION_SMS,9,pnb,12,pnb.f9:unb,BleSmsReplyViewModel#doSyncSmsList,OBSERVED(request build site); semantics INFERRED from caller names
+7,NOTIFICATION_SMS,9,pnb,14,,BleNotifyModel#sendSmsSendResult,OBSERVED(request build site); semantics INFERRED from caller names
+7,NOTIFICATION_SMS,9,pnb,15,pnb.f14:snb,ApplicationIconSender$IconSendTask#prepareSendIcon,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,0,wn6.f1:nq6,UserInfoConfigUtil#syncUserInfoToSportDevice,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,1,wn6.f5:kq6,FitnessWearPbImpl#getTodayFitnessIds,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,2,,FitnessWearPbImpl#getHistoryFitnessIds,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,3,,FitnessWearPbImpl#requestFitnessIds,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,5,,FitnessWearPbImpl#confirmFitnessId,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,6,,SportGymSender#getSportReportList,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,8,,ResearchCommandPb#requestDeviceAllDaySpo2Switch | BleSpo2SettingViewModel#loadBloodOxygenConfig,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,9,wn6.f7:hn6,BleSpo2SettingViewModel#setBloodOxygenConfig,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,10,,ResearchCommandPb#requestDeviceHighAccuracySleepSwitch | BleHrSettingViewModel#loadHeartRateSettingConfig | BleSleepSettingViewModel#loadAssistSleepSwitch,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,11,wn6.f8:mo6,BleHrSettingViewModel#setHeartRateSettingConfig | BleSleepSettingViewModel#setAssistSleepSwitch | BleSleepSettingViewModel#setSleepBreathSwitch,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,12,,Sedentary2ViewModel#getBleSedentaryInfo,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,13,wn6.f9:pp6,Sedentary2ViewModel#setBleSedentaryInfo,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,14,,BlePressureSettingViewModel#loadPressureSwitch | SleepSettingRepository#loadBleAssistPressureSwitch,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,15,wn6.f10:ep6,BlePressureSettingViewModel#createPacket | BlePressureSettingViewModel#setHighPressureNoticeSwitch | BlePressureSettingViewModel#setPressureSwitch,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,17,wn6.f11:oo6,BloodPressureRemindDeviceHelper$updateBloodPressureMeasureRemindDataToDevice$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,18,,ECGMeasureRemindViewModel$getRemindDataFromDevice$2#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,19,wn6.f11:oo6,ECGMeasureRemindSyncHelper$updateRemindDataToDevice$1$1#invokeSuspend | ECGMeasureRemindViewModel$updateRemindDataToDevice$3#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,20,,CurseManager#syncProtoRecordForDeviceSupportPredict,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,21,,UserGuideViewModel#getVitalityReminder,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,22,wn6.f13:tq6,UserGuideViewModel#setVitalityReminder,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,26,wn6.f20:cq6; wn6.f21:eq6,szf#h | szf#i | uzf#l,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,27,wn6.f22:so6,uzf#i,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,29,,JustDanceControlSender#checkSportDoing | uzf#d,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,30,wn6.f26:aq6,szf#f,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,35,,VitalityViewModel$getActivityReminderByDevice$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,36,wn6.f14:cn6,VitalityViewModel$setActivityReminder$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,38,wn6.f34:dr6,CurseDeviceSyncExtKt#curseSetBleTotalRecord,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,39,,CurseDeviceSyncExtKt#curseSetBlePredict,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,40,,CurseDeviceSyncExtKt#curseBleNotifyEnable | CurseDeviceSyncExtKt#curseSetNotify,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,41,wn6.f37:up6,SleepSegmentUtils#writeBackSleepToDevice,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,42,,SetGoalPageManager#goFirstGuidPageFromRaindow | SetGoalPageManager#updateSupportTarget | GoalConfigSupport#updateSupportTarget,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,43,,GoalConfigSupport#setCurrentTarget,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,48,wn6.f40:wo6,uzf#k,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,49,wn6.f41:uo6,uzf#j,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,51,wn6.f43:rq6,MiVitaliyDataSender#sendToWear,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,56,wn6.f46:po6,uzf#m,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,57,,TrackPushBleImpl#getTrackOnDevice,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,58,,TrackPushBleImpl#preInstall,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,60,,TrackPushBleImpl#deleteTrackOnDevice,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,61,,SleepRhythmMonitorRepository#getSleepRhythmMonitorFromDevice,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,62,wn6.f58:sp6,SleepRhythmMonitorRepository#setSleepRhythmMonitor,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,63,,SleepRhythmMonitorRepository#getSleepRhythmRemindFromDevice,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,64,wn6.f50:do6,SportGymSender#sendSportRequestToWear,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,65,wn6.f52:yn6,SportGymSender#sendPhoneSportDataToWear | SportGymSender#setGymPace | SportGymSender#setGymSpeed,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,67,,SportGymSender#getGymLock | SportGymSender#wakeMachineScreen,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,69,wn6.f59:rp6,SleepRhythmMonitorRepository#setSleepRhythmRemind,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,70,wn6.f1:nq6,ResearchCommandPb#setResearchUserProfile,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,71,wn6.f5:kq6,MedicalWearPbImpl#getTodayFitnessIds,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,72,,MedicalWearPbImpl#getHistoryFitnessIds,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,73,,MedicalWearPbImpl#requestMedicalData,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,75,,MedicalWearPbImpl#confirmFitnessId,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,76,wn6.f60:ip6,ResearchCommandPb#updateAppResearch,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,77,,ResearchCommandPb#syncAppResearchList,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,78,,ResearchCommandPb#syncDeviceResearchList,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,79,wn6.f63:mp6,ResearchCommandPb#requestResearchCalibration,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,82,wn6.f65:lp6,ResearchCommandPb#setBPResearch,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,83,wn6.f66:ro6,JustDanceControlSender#sendPhoneControl,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,87,,TrainPlanDeviceUtils#syncTraining2Device,OBSERVED(request build site); semantics INFERRED from caller names
+8,HEALTH_FITNESS_RESEARCH,10,wn6,88,,TrainPlanDeviceUtils#stopTrainingPlan,OBSERVED(request build site); semantics INFERRED from caller names
+9,ESIM_LPA,11,maa,1,,BluetoothSender#getEuiccInfo,OBSERVED(request build site); semantics INFERRED from caller names
+9,ESIM_LPA,11,maa,2,,BluetoothSender#loadProfiles,OBSERVED(request build site); semantics INFERRED from caller names
+9,ESIM_LPA,11,maa,3,maa.f4:qaa,BluetoothSender#operateProfile,OBSERVED(request build site); semantics INFERRED from caller names
+9,ESIM_LPA,11,maa,5,maa.f6:raa,BluetoothSender#prepareDownloadProfile,OBSERVED(request build site); semantics INFERRED from caller names
+9,ESIM_LPA,11,maa,6,maa.f7:paa,BluetoothSender#downloadProfile,OBSERVED(request build site); semantics INFERRED from caller names
+9,ESIM_LPA,11,maa,9,maa.f10:laa,BluetoothSender#responseHttp,OBSERVED(request build site); semantics INFERRED from caller names
+10,WEATHER,12,a5i,2,a5i.f1:e5i > a5i.f2:c5i > a5i.f2:c5i,BlueToothSender#handleWeather,OBSERVED(request build site); semantics INFERRED from caller names
+10,WEATHER,12,a5i,4,,BlueToothSender#handleWeatherPressure,OBSERVED(request build site); semantics INFERRED from caller names
+10,WEATHER,12,a5i,5,,WeatherSetViewModel$getBleCityList$1$1#invokeSuspend | SyncWeatherManagerImp#updateBLEDeviceLocation,OBSERVED(request build site); semantics INFERRED from caller names
+10,WEATHER,12,a5i,6,,WeatherSetViewModel#updateCityList | SyncWeatherManagerImp$updateBLEDeviceLocation$2#onSuccess,OBSERVED(request build site); semantics INFERRED from caller names
+10,WEATHER,12,a5i,7,a5i.f5:y4i,WeatherSetViewModel$addCityKeyForBleL67$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+10,WEATHER,12,a5i,8,,WeatherSetViewModel$removeCityKey$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+10,WEATHER,12,a5i,9,,WeatherSetViewModel$getL67BleWeatherConfig$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+10,WEATHER,12,a5i,10,a5i.f6:b5i,WeatherSetViewModel$setBleWeatherConfig$1$1#invokeSuspend | WeatherSetViewModel$setBleWeatherConfigAlert$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+11,STOCK,13,q6g,0,q6g.f1:r6g,StockSearchViewModel#syncStockInfo$lambda$2,OBSERVED(request build site); semantics INFERRED from caller names
+11,STOCK,13,q6g,1,,BlueToothSender#handleStockInfo,OBSERVED(request build site); semantics INFERRED from caller names
+11,STOCK,13,q6g,2,,StockListViewModel#delete,OBSERVED(request build site); semantics INFERRED from caller names
+11,STOCK,13,q6g,3,,StockListViewModel#saveList$lambda$3 | StockSearchViewModel#syncStockList$lambda$3,OBSERVED(request build site); semantics INFERRED from caller names
+11,STOCK,13,q6g,4,,BlueToothSender#getStockSymbolList$lambda$0,OBSERVED(request build site); semantics INFERRED from caller names
+12,CALENDAR,14,ne2,1,,BlueToothSender#clearCalendar | BlueToothSender#handleCalendar,OBSERVED(request build site); semantics INFERRED from caller names
+13,DEBUG_FACTORY_LOG,15,x96,0,,FactoryTestFragment#doFactoryMode,OBSERVED(request build site); semantics INFERRED from caller names
+13,DEBUG_FACTORY_LOG,15,x96,1,,FactoryTestViewModel#nfcConfig,OBSERVED(request build site); semantics INFERRED from caller names
+13,DEBUG_FACTORY_LOG,15,x96,2,,DumpLogFunction#opt | FactoryTestFragment#dumpDeviceLog,OBSERVED(request build site); semantics INFERRED from caller names
+13,DEBUG_FACTORY_LOG,15,x96,4,,FactoryTestFragment#dumpMediaLog,OBSERVED(request build site); semantics INFERRED from caller names
+13,DEBUG_FACTORY_LOG,15,x96,5,,FactoryTestFragment$setBrightness$1#onDialogClick,OBSERVED(request build site); semantics INFERRED from caller names
+13,DEBUG_FACTORY_LOG,15,x96,6,,SelfCheckDebugViewModel#getDeviceMode,OBSERVED(request build site); semantics INFERRED from caller names
+13,DEBUG_FACTORY_LOG,15,x96,7,x96.f7:da6,SelfCheckDebugViewModel#startSelfCheck | SelfCheckDebugViewModel#switchSelfCheckMode | SelfCheckResultViewModel#exitSelfCheck,OBSERVED(request build site); semantics INFERRED from caller names
+13,DEBUG_FACTORY_LOG,15,x96,9,,DeviceInstallAPPInfoDebugViewModel$getCTAAppList$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+13,DEBUG_FACTORY_LOG,15,x96,11,x96.f12:ia6,yh2#a,OBSERVED(request build site); semantics INFERRED from caller names
+13,DEBUG_FACTORY_LOG,15,x96,12,,DeviceInstallAPPInfoDebugViewModel$subscribeAppBehavior$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+13,DEBUG_FACTORY_LOG,15,x96,13,,DeviceInstallAPPInfoDebugViewModel$unSubscribeAppBehavior$1$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+13,DEBUG_FACTORY_LOG,15,x96,15,x96.f16:ka6,AutoTestDebugActivity#sensorReplayRequest,OBSERVED(request build site); semantics INFERRED from caller names
+14,AFLASH_AISHAN,16,rn0,0,,AFlashPacketSender#sendCommand,OBSERVED(request build site); semantics INFERRED from caller names
+14,AFLASH_AISHAN,16,rn0,7,,AFlashComponent$initAFlash$1#onConnectSuccess,OBSERVED(request build site); semantics INFERRED from caller names
+15,WEAROS_FACE,17,uia,3,,FaceBleInfoViewModel#installWearOsFace,OBSERVED(request build site); semantics INFERRED from caller names
+16,LOCATION_SYNC,18,sr7,2,sr7.f3:tr7,BlueToothSender#postLocation,OBSERVED(request build site); semantics INFERRED from caller names
+17,SCHEDULE_ALARM_TODO_WORLDCLOCK,19,wu2,6,wu2.f7:ty2,AlarmWeekdayHelper#syncWeekdayInfo,OBSERVED(request build site); semantics INFERRED from caller names
+17,SCHEDULE_ALARM_TODO_WORLDCLOCK,19,wu2,8,,SleepModelManager#loadSleepModelData,OBSERVED(request build site); semantics INFERRED from caller names
+17,SCHEDULE_ALARM_TODO_WORLDCLOCK,19,wu2,9,wu2.f9:cv2,SleepModelManager#updateSleepModelData | SyncUtil#setSleepModelTime,OBSERVED(request build site); semantics INFERRED from caller names
+17,SCHEDULE_ALARM_TODO_WORLDCLOCK,19,wu2,10,,WorldClockViewModel#getWorldClocksDefault,OBSERVED(request build site); semantics INFERRED from caller names
+17,SCHEDULE_ALARM_TODO_WORLDCLOCK,19,wu2,11,wu2.f11:dv2,WorldClockViewModel#syncWorldTime2Libai,OBSERVED(request build site); semantics INFERRED from caller names
+17,SCHEDULE_ALARM_TODO_WORLDCLOCK,19,wu2,13,wu2.f11:dv2,WorldClockViewModel#deleteWordCLockDataDefault,OBSERVED(request build site); semantics INFERRED from caller names
+17,SCHEDULE_ALARM_TODO_WORLDCLOCK,19,wu2,14,,MiuiTodoSyncDeviceManager#syncMiuiTodoListToDeviceIfNeed | TodoRemindViewModel#requestDeviceTodoReminderData | EventMinderModel#getEventMinders,OBSERVED(request build site); semantics INFERRED from caller names
+17,SCHEDULE_ALARM_TODO_WORLDCLOCK,19,wu2,15,wu2.f15:bv2,TodoRemindViewModel#addOrUpdateTodoRemind | EventMinderModel#addEventMinderListForBle | EventMinderModel$addEventMinderListForBle$1#onSuccess,OBSERVED(request build site); semantics INFERRED from caller names
+17,SCHEDULE_ALARM_TODO_WORLDCLOCK,19,wu2,16,,AlarmConsoleService#alertBle | AlarmConsoleService#dismissBle,OBSERVED(request build site); semantics INFERRED from caller names
+17,SCHEDULE_ALARM_TODO_WORLDCLOCK,19,wu2,17,wu2.f15:bv2,EventMinderModel#updateEventMinderForBle,OBSERVED(request build site); semantics INFERRED from caller names
+17,SCHEDULE_ALARM_TODO_WORLDCLOCK,19,wu2,18,wu2.f17:av2,TodoRemindViewModel$deleteTodoReminderList$1#invokeSuspend | EventMinderModel#deleteEventMinderItemsForBle,OBSERVED(request build site); semantics INFERRED from caller names
+17,SCHEDULE_ALARM_TODO_WORLDCLOCK,19,wu2,19,,MiuiTodoSyncDeviceManager#syncReminderListToDevice,OBSERVED(request build site); semantics INFERRED from caller names
+17,SCHEDULE_ALARM_TODO_WORLDCLOCK,19,wu2,20,,TodoRemindViewModel$markTodoRemindToDevice$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+18,MUSIC_MEDIA,20,kpa,0,kpa.f1:npa,MediaSyncManager#syncNoMusicPlay | MediaSyncManager#syncNoPermission,OBSERVED(request build site); semantics INFERRED from caller names
+18,MUSIC_MEDIA,20,kpa,1,kpa.f1:npa,MediaSyncManager#syncDefaultDevice,OBSERVED(request build site); semantics INFERRED from caller names
+18,MUSIC_MEDIA,20,kpa,3,,MusicPushViewModel#loadConfig | MusicSettingsViewModel$getSongList$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+18,MUSIC_MEDIA,20,kpa,4,,MusicSettingsViewModel$addSongList$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+18,MUSIC_MEDIA,20,kpa,5,,MusicSettingsViewModel$onSongListRemove$1#invokeSuspend | MusicSongListSettingsViewModel$onSongListRemove$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+18,MUSIC_MEDIA,20,kpa,6,,MusicSettingsViewModel$onSongListRename$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+18,MUSIC_MEDIA,20,kpa,7,,MusicSettingsViewModel#querySongListByID | MusicSongListSettingsViewModel$querySongList$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+18,MUSIC_MEDIA,20,kpa,8,,MusicSettingsViewModel$addSongToSongList$1#invokeSuspend | MusicSongListSettingsViewModel$addSongToSongList$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+18,MUSIC_MEDIA,20,kpa,9,,MusicSettingsViewModel$removeSongFromSongList$1#invokeSuspend | MusicSongListSettingsViewModel$removeSongFromList$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+18,MUSIC_MEDIA,20,kpa,10,,MusicSettingsViewModel#getSongsByPage | MusicSongListSettingsViewModel#getSong | MusicSongListSettingsViewModel#getSongsOutList,OBSERVED(request build site); semantics INFERRED from caller names
+18,MUSIC_MEDIA,20,kpa,11,,MusicPushImpl#preSendFile,OBSERVED(request build site); semantics INFERRED from caller names
+18,MUSIC_MEDIA,20,kpa,13,,MusicSettingsViewModel$removeSong$1#invokeSuspend,OBSERVED(request build site); semantics INFERRED from caller names
+20,THIRDPARTY_XMS_COURSE_SMARTHOME,22,jqg,8,jqg.f9:fqg,ThirdPartyDataManager#sendGlucoseResponseToWearThirdParty,OBSERVED(request build site); semantics INFERRED from caller names
+20,THIRDPARTY_XMS_COURSE_SMARTHOME,22,jqg,11,,DeviceContactUtilsKt#sendWeicharLicense2Device,OBSERVED(request build site); semantics INFERRED from caller names
+20,THIRDPARTY_XMS_COURSE_SMARTHOME,22,jqg,13,,DeviceModelsKt#syncHomeList,OBSERVED(request build site); semantics INFERRED from caller names
+20,THIRDPARTY_XMS_COURSE_SMARTHOME,22,jqg,15,,DeviceModelsKt#syncScene,OBSERVED(request build site); semantics INFERRED from caller names
+20,THIRDPARTY_XMS_COURSE_SMARTHOME,22,jqg,17,,DeviceModelsKt#executeResult,OBSERVED(request build site); semantics INFERRED from caller names
+20,THIRDPARTY_XMS_COURSE_SMARTHOME,22,jqg,19,jqg.f18:dqg,SyncCourseClassHelper#syncCourseScheduleToDevice,OBSERVED(request build site); semantics INFERRED from caller names
+20,THIRDPARTY_XMS_COURSE_SMARTHOME,22,jqg,20,jqg.f19:cqg,ThirdPartyDataManager#sendCurrentBloodSugarToWear,OBSERVED(request build site); semantics INFERRED from caller names
+21,EMERGENCY_SOS_FALL,23,c83,0,,EmergencyContactViewModel#getEmergencyContact | EmergencyContactSyncHelperImpl#loadData | FallDetectionViewModel#loadData,OBSERVED(request build site); semantics INFERRED from caller names
+21,EMERGENCY_SOS_FALL,23,c83,1,c83.f1:e83,EmergencyContactViewModel#sendEmergencyContact | EmergencyContactListViewModel#syncSosContactInfo | EmergencyContactSyncHelperImpl#syncMIUISosToDevice,OBSERVED(request build site); semantics INFERRED from caller names
+21,EMERGENCY_SOS_FALL,23,c83,4,,TopContactViewModel#getContactListFromDevice,OBSERVED(request build site); semantics INFERRED from caller names
+21,EMERGENCY_SOS_FALL,23,c83,5,,TopContactViewModel#addContact,OBSERVED(request build site); semantics INFERRED from caller names
+21,EMERGENCY_SOS_FALL,23,c83,7,,TopContactViewModel#syncContact,OBSERVED(request build site); semantics INFERRED from caller names
+21,EMERGENCY_SOS_FALL,23,c83,9,c83.f6:h83,EmergencyContactHelper#responseSos,OBSERVED(request build site); semantics INFERRED from caller names
+22,MASS_DATA_CONTROL,24,rja,0,rja.f1:vja,MassDataDispatcher#z,OBSERVED(request build site); semantics INFERRED from caller names
+22,MASS_DATA_CONTROL,24,rja,1,rja.f3:tja,SilentUpgradeExtKt#massControl,OBSERVED(request build site); semantics INFERRED from caller names
+23,MILINK_SCREENCAST_AICR,25,f99,1,f99.f1:l99,DeviceSettingsComponent$interconnectionDataHandler$1#handlePacket,OBSERVED(request build site); semantics INFERRED from caller names
+23,MILINK_SCREENCAST_AICR,25,f99,3,,MilinkExtKt#syncShareDevice,OBSERVED(request build site); semantics INFERRED from caller names
+23,MILINK_SCREENCAST_AICR,25,f99,4,f99.f3:x99,MilinkExtKt#updateShareDevice,OBSERVED(request build site); semantics INFERRED from caller names
+23,MILINK_SCREENCAST_AICR,25,f99,8,f99.f7:b99,MilinkExtKt#buildControlResult,OBSERVED(request build site); semantics INFERRED from caller names
+23,MILINK_SCREENCAST_AICR,25,f99,10,,ScreenCastHandler#sendMiLinkDeviceListToDevice,OBSERVED(request build site); semantics INFERRED from caller names
+23,MILINK_SCREENCAST_AICR,25,f99,12,f99.f10:t99,ScreenCastHandler#sendConnectStateToDevice,OBSERVED(request build site); semantics INFERRED from caller names
+23,MILINK_SCREENCAST_AICR,25,f99,19,f99.f17:m99 > f99.f16:n99,MiAicrManagerImp#sendPhoneState,OBSERVED(request build site); semantics INFERRED from caller names
