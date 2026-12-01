@@ -17,7 +17,7 @@ Target wearable: **Xiaomi Smart Band 11** (stated by user; model/firmware not ye
 | Note | This container is ephemeral: REA install must be redone in a new session or on the user's computer | VERIFIED |
 | REA package | `rea-agents` 7.0.0 on npm (published 2026-11-30), repo morluto/rea, bins `rea`/`rea-agents`. Docs list Android apps, firmware, recorded runtime/network activity as supported targets | VERIFIED (npm metadata + README) |
 | ADB, Frida | Not installed (no device to talk to here) | VERIFIED |
-| apktool | Installing via apt for `decode-android-resources` | IN PROGRESS |
+| apktool | 2.7.0 (Ubuntu apt) at `/usr/bin/apktool`; REA `inspect-apktool-client` returned evidence `ev_9899125e…`; set as `REA_APKTOOL_COMMAND` in the MCP registration | VERIFIED |
 | USB / Android device | No USB access; no attached user computer | BLOCKED |
 | Mi Fitness installed app | Cannot be reached from this container | BLOCKED |
 | Paired wearable model | Unknown | BLOCKED |
