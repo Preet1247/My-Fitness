@@ -61,10 +61,12 @@ manifest/SDK/tracker inventory · feature tracing · BLE classes · network/endp
 | Size | 47,681 classes / 11 dex; 396 activities, 65 services, 36 receivers, 12 providers (component list capped at 512) | VERIFIED |
 | Note | Package for global Mi Fitness is `com.xiaomi.wearable`, not `com.mi.health` | VERIFIED |
 
-### Worker assignments (running)
+### Worker assignments
 | Worker | Model | Scope | Output |
 |---|---|---|---|
-| BLE auth + account | Opus | Pairing/binding, band authentication crypto, cloud calls during binding, login gating | `docs/REA/AUTH_AND_PAIRING.md` |
-| BLE protocol | Sonnet | GATT UUIDs, framing, protobuf command set, health sync, OTA/watch-face transfer | `docs/REA/BLE_PROTOCOL.md` |
-| Privacy | Sonnet | SDK/tracker inventory, ad IDs, permission audit, static endpoint map | `docs/REA/DEPENDENCY_MAP.md`, `NETWORK_ANALYSIS.md`, `PERMISSION_AUDIT.md` |
-Shared brief: `docs/REA/WORKER_BRIEF.md`. Feature-by-feature tracing (Phase 2) starts after these return.
+| BLE auth + account | Opus | Pairing/binding, band authentication crypto, cloud calls during binding, login gating | `docs/REA/AUTH_AND_PAIRING.md` — DONE, PM spot-checked |
+| BLE protocol | Sonnet | GATT UUIDs, framing, protobuf command set, health sync, OTA/watch-face transfer | `docs/REA/BLE_PROTOCOL.md`, `BLE_COMMANDS.csv` — DONE, PM spot-checked (UUIDs) |
+| Privacy | Sonnet | SDK/tracker inventory, ad IDs, permission audit, static endpoint map | `docs/REA/DEPENDENCY_MAP.md`, `NETWORK_ANALYSIS.md`, `PERMISSION_AUDIT.md` — DONE, secret-scan clean |
+Shared brief: `docs/REA/WORKER_BRIEF.md`. | Feature tracing | Sonnet | Phase 2 per-feature reports + compatibility matrix | `docs/REA/FEATURE_INVESTIGATION/*`, `docs/FEATURE_COMPATIBILITY_MATRIX.md` — RUNNING |
+
+**Feasibility report:** `docs/REA/FEASIBILITY_REPORT.md`. Deciding unknown: Band 11 bind `verifyMode` (local ECDH vs server PSK) — needs HCI snoop capture from the user's phone.
