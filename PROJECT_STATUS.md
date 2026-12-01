@@ -1,6 +1,8 @@
 # Project status
 
-Last updated: 2026-12-01 · Current milestone: **1 — REA setup (BLOCKED)**
+Last updated: 2026-12-01 · Current milestone: **1 — REA setup (tooling ready here; device access BLOCKED)**
+
+Target wearable: **Xiaomi Smart Band 11** (stated by user; model/firmware not yet VERIFIED on device)
 
 ## Milestone 1 findings
 
@@ -10,9 +12,12 @@ Last updated: 2026-12-01 · Current milestone: **1 — REA setup (BLOCKED)**
 | Repository | Empty; branch `claude/xiaomi-mi-fitness-rea-5ymosz` | VERIFIED |
 | Node.js / npm | v22.23.5 / 10.9.9 | VERIFIED |
 | Java | Present | VERIFIED |
-| REA installed | No. No MCP servers configured in Claude Code | VERIFIED |
+| REA installed | `rea-agents` 7.0.0 installed globally (user approved 2026-12-01). `rea setup --client claude-code` applied: MCP server `rea` added to `/root/.claude.json` (backup `/root/.claude.json.rea.backup`), skill `reverse-engineer-anything` installed | VERIFIED |
+| REA JADX provider | `jadx-headless-mcp` 0.8.0 at `/opt/rea-tools/`, SHA-256 matched REA's pin `4b9a01c2…2a7ca20dec3d08810b310fc80a2372`; `rea doctor` reports jadx available | VERIFIED |
+| Note | This container is ephemeral: REA install must be redone in a new session or on the user's computer | VERIFIED |
 | REA package | `rea-agents` 7.0.0 on npm (published 2026-11-30), repo morluto/rea, bins `rea`/`rea-agents`. Docs list Android apps, firmware, recorded runtime/network activity as supported targets | VERIFIED (npm metadata + README) |
-| ADB, Frida, JADX, apktool | Not installed | VERIFIED |
+| ADB, Frida | Not installed (no device to talk to here) | VERIFIED |
+| apktool | Installing via apt for `decode-android-resources` | IN PROGRESS |
 | USB / Android device | No USB access; no attached user computer | BLOCKED |
 | Mi Fitness installed app | Cannot be reached from this container | BLOCKED |
 | Paired wearable model | Unknown | BLOCKED |
