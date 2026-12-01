@@ -1,3 +1,15 @@
 .apk-download/
 *.apk
 *.xapk
+
+# Gradle / Android
+build/
+.gradle/
+.kotlin/
+local.properties
+*.keystore
+*.jks
+captures/
+.idea/
+*.iml
+.cxx/

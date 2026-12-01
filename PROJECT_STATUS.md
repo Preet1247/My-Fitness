@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-01 · Current milestone: **2 — Original application analysis (IN PROGRESS)**. Milestone 1 tooling done; device access still BLOCKED.
+Last updated: 2026-12-01 · Current milestone: **6 — Minimum viable application (skeleton built; band testing BLOCKED — user has no band at hand)**. Milestones 1–3 done statically; 4 (BLE on device) pending hardware; 5 done.
 
 Target wearable: **Xiaomi Smart Band 11** (stated by user; model/firmware not yet VERIFIED on device)
 
@@ -70,3 +70,17 @@ manifest/SDK/tracker inventory · feature tracing · BLE classes · network/endp
 Shared brief: `docs/REA/WORKER_BRIEF.md`. | Feature tracing | Sonnet | Phase 2 per-feature reports + compatibility matrix | `docs/REA/FEATURE_INVESTIGATION/*`, `docs/FEATURE_COMPATIBILITY_MATRIX.md` — DONE (37 features: 24 need more RE, 7 need Xiaomi cloud, 2 optional internet, 4 not reproducible), PM spot-checked |
 
 **Feasibility report:** `docs/REA/FEASIBILITY_REPORT.md`. Deciding unknown: Band 11 bind `verifyMode` (local ECDH vs server PSK) — needs HCI snoop capture from the user's phone.
+
+## Milestone 5 — architecture + skeleton (2026-12-01)
+- Architecture: `docs/ARCHITECTURE.md` (PM-approved).
+- Android SDK installed in this container (platform 35, build-tools 35.0.0; Android SDK licence accepted by the user); `dl.google.com` added to the My-Fitness environment (user approved).
+- PM REA finding: V2 session KDF is **HKDF-SHA256** (`miwear-auth`, 64-byte okm, split 16/16/4/4) — VERIFIED (`ev_565a6926`, `ev_12d4b174`, `ev_de6523d2`); correction appended to `docs/REA/AUTH_AND_PAIRING.md`.
+- Skeleton (Android worker, Sonnet; PM-reviewed): 10 modules, flavors `offline`/`online`. AGP 8.13.2, Kotlin 2.2.21, Compose BOM 2025.09.01, Room 2.7.2 + SQLCipher 4.9.0, BouncyCastle 1.82.
+- PM verification: `./gradlew clean test assembleOfflineDebug` passes, 16 test suites, 0 failures (RFC 5869, RFC 3610, NIST SP800-38C, RFC 4231, RFC 5903 vectors);
+  `aapt2 dump permissions` on the offline APK shows **no INTERNET** (`docs/REA/OFFLINE_APK_PERMISSIONS.md`); no Xiaomi branding in sources.
+- Band I/O is read-only (scan for 0xFE95, connect, list characteristics). No writes, no notifications enabled.
+
+## Outstanding / next
+1. **Hardware (user):** HCI snoop capture of the official app syncing with the Band 11; band firmware version; installed Mi Fitness version.
+2. Unknowns blocking band I/O: CRC16 poly/seed, L1 start handshake, AES-CCM nonce/tag details, bind-info fields, protobuf leaf fields.
+3. Can be done without the band: decompile CRC16 (`CRCUtil#CRC16`) and CCM parameter construction (`dse#c/f/g`, `CipherApiCall`) via REA; then implement L1 session logic against those (still flagged @Unverified until a capture confirms).
