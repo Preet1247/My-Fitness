@@ -217,3 +217,13 @@ Standard Xiaomi account SDKs present: `com.xiaomi.account.passportsdk.*`, `Xiaom
 - REA `search_android_classes` (`ev_8a2dedf4…`): `com.xiaomi.fit.device.bind.{WearBinderV2, LocalWearBinderV2, PSKWearBinderV2}` exist — VERIFIED.
 - Dex strings: `miwear-bind` (classes5, classes7), `miwear-auth` (classes5, classes11), `bind/device_local_bind` (classes7) — VERIFIED.
 - Decision: the architecture fork depends on the Band 11's `verifyMode`. First hardware task is a read-only capture of the bind-info exchange made by the official app (HCI snoop log), not a write from our app.
+
+### PM correction — key derivation is HKDF, not a single HMAC (VERIFIED)
+- `dse.i(label, a, b)` (REA `ev_565a6926…`) = HKDF-SHA256: `fi8.f(a, b)` is RFC 5869 *extract*
+  (`PRK = HMAC-SHA256(key = b or 32 zero bytes, msg = a)`, REA `ev_12d4b174…`), then `fi8.d(label.getBytes(), 64)` is *expand* to 64 bytes (`ev_de6523d2…`).
+- `WearAuthV2#k` (CLI `rea inspect-android-method … WearAuthV2 k`): `okm = HKDF(ikm = stored auth key, salt = p1 || p2, info = "miwear-auth", L = 64)`
+  where p1/p2 are the method's first two byte-array params (the two 16-byte randoms; which is app vs device is INFERRED from the worker's trace).
+  Split: `okm[0..16)` = key used to verify the device's confirm HMAC, `okm[16..32)` = app key `k` (also the AES-CCM key for the first encrypted packet via `dse.d`),
+  `okm[32..36)` = `l`, `okm[36..40)` = `m` (nonce/counter bases). `okm[40..64)` unused here.
+- Device confirm is computed over `p2 || p1`, app confirm over `p1 || p2` (concatenation orders VERIFIED; HMAC key assignment per worker trace, INFERRED).
+- Implementation: use a standard RFC 5869 HKDF-SHA256 with RFC test vectors; the expand loop `fi8.c` is assumed standard (INFERRED) until checked against a capture.
