@@ -67,6 +67,6 @@ manifest/SDK/tracker inventory · feature tracing · BLE classes · network/endp
 | BLE auth + account | Opus | Pairing/binding, band authentication crypto, cloud calls during binding, login gating | `docs/REA/AUTH_AND_PAIRING.md` — DONE, PM spot-checked |
 | BLE protocol | Sonnet | GATT UUIDs, framing, protobuf command set, health sync, OTA/watch-face transfer | `docs/REA/BLE_PROTOCOL.md`, `BLE_COMMANDS.csv` — DONE, PM spot-checked (UUIDs) |
 | Privacy | Sonnet | SDK/tracker inventory, ad IDs, permission audit, static endpoint map | `docs/REA/DEPENDENCY_MAP.md`, `NETWORK_ANALYSIS.md`, `PERMISSION_AUDIT.md` — DONE, secret-scan clean |
-Shared brief: `docs/REA/WORKER_BRIEF.md`. | Feature tracing | Sonnet | Phase 2 per-feature reports + compatibility matrix | `docs/REA/FEATURE_INVESTIGATION/*`, `docs/FEATURE_COMPATIBILITY_MATRIX.md` — RUNNING |
+Shared brief: `docs/REA/WORKER_BRIEF.md`. | Feature tracing | Sonnet | Phase 2 per-feature reports + compatibility matrix | `docs/REA/FEATURE_INVESTIGATION/*`, `docs/FEATURE_COMPATIBILITY_MATRIX.md` — DONE (37 features: 24 need more RE, 7 need Xiaomi cloud, 2 optional internet, 4 not reproducible), PM spot-checked |
 
 **Feasibility report:** `docs/REA/FEASIBILITY_REPORT.md`. Deciding unknown: Band 11 bind `verifyMode` (local ECDH vs server PSK) — needs HCI snoop capture from the user's phone.
