@@ -1,6 +1,6 @@
 # Project status
 
-Last updated: 2026-12-01 · Current milestone: **1 — REA setup (tooling ready here; device access BLOCKED)**
+Last updated: 2026-12-01 · Current milestone: **2 — Original application analysis (IN PROGRESS)**. Milestone 1 tooling done; device access still BLOCKED.
 
 Target wearable: **Xiaomi Smart Band 11** (stated by user; model/firmware not yet VERIFIED on device)
 
@@ -49,3 +49,22 @@ manifest/SDK/tracker inventory · feature tracing · BLE classes · network/endp
 - APKPure listing reports latest Mi Fitness (`com.mi.health`) version **9.9.772** — OBSERVED (third-party listing, not yet the user's installed version).
 - APKPure download endpoint and APKMirror both return Cloudflare bot challenges (HTTP 403) — BLOCKED. Not circumvented by design.
 - Remaining route: user pulls the APK from their phone (`adb shell pm path com.mi.health` → `adb pull`) or downloads it in a browser and uploads it.
+
+## Milestone 2 — reference APK (2026-12-01)
+| Fact | Value | Status |
+|---|---|---|
+| Source | APKPure download by user, delivered via draft GitHub release `apk-reference` (not published; repo is public) | VERIFIED |
+| Package / version | `com.xiaomi.wearable` 9.8.348i (code 908348), minSdk 26, targetSdk 34 | VERIFIED (REA `ev_6809295b…`) |
+| SHA-256 | `42958d4589654d9a9317b9b777f0a8b3c2637b8c8b11229308f9aea4143c2a33` | VERIFIED |
+| Signature | v2, cryptographically verifies (apksigner); cert SHA-256 `b031fe98…58f2d8`, RSA-1024, C=CN | VERIFIED |
+| Signed by Xiaomi | Plausible (CN cert, valid signature); not yet compared with the copy installed on the user's phone | INFERRED |
+| Size | 47,681 classes / 11 dex; 396 activities, 65 services, 36 receivers, 12 providers (component list capped at 512) | VERIFIED |
+| Note | Package for global Mi Fitness is `com.xiaomi.wearable`, not `com.mi.health` | VERIFIED |
+
+### Worker assignments (running)
+| Worker | Model | Scope | Output |
+|---|---|---|---|
+| BLE auth + account | Opus | Pairing/binding, band authentication crypto, cloud calls during binding, login gating | `docs/REA/AUTH_AND_PAIRING.md` |
+| BLE protocol | Sonnet | GATT UUIDs, framing, protobuf command set, health sync, OTA/watch-face transfer | `docs/REA/BLE_PROTOCOL.md` |
+| Privacy | Sonnet | SDK/tracker inventory, ad IDs, permission audit, static endpoint map | `docs/REA/DEPENDENCY_MAP.md`, `NETWORK_ANALYSIS.md`, `PERMISSION_AUDIT.md` |
+Shared brief: `docs/REA/WORKER_BRIEF.md`. Feature-by-feature tracing (Phase 2) starts after these return.
