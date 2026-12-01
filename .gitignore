@@ -13,3 +13,4 @@ captures/
 .idea/
 *.iml
 .cxx/
+dist/
