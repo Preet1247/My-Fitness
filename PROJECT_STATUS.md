@@ -43,3 +43,9 @@ manifest/SDK/tracker inventory · feature tracing · BLE classes · network/endp
 1. User picks an unblock option and approves REA setup.
 2. Record device model + app versionCode (`adb shell dumpsys package <pkg> | grep version`).
 3. REA APK inspection → `docs/REA/ORIGINAL_APP_FORENSICS.md`.
+
+## APK acquisition attempt (2026-12-01)
+- Created personal cloud environment `My-Fitness` (allows apkpure.com, d.apkpure.com, www.apkmirror.com) — VERIFIED.
+- APKPure listing reports latest Mi Fitness (`com.mi.health`) version **9.9.772** — OBSERVED (third-party listing, not yet the user's installed version).
+- APKPure download endpoint and APKMirror both return Cloudflare bot challenges (HTTP 403) — BLOCKED. Not circumvented by design.
+- Remaining route: user pulls the APK from their phone (`adb shell pm path com.mi.health` → `adb pull`) or downloads it in a browser and uploads it.
