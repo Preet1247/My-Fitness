@@ -53,3 +53,23 @@ class DemoDataTest {
         assertEquals(UserProfile(), ProfileRepository.fromMap(emptyMap()))
     }
 }
+
+class DemoSleepShapeTest {
+    @Test fun nightsHaveCyclesAwakeningsAndFrontLoadedDeep() {
+        val set = DemoDataGenerator.generate(
+            ZonedDateTime.of(2026, 12, 2, 18, 30, 0, 0, ZoneId.of("UTC")).toInstant().toEpochMilli(), ZoneId.of("UTC"),
+        )
+        fun minutes(s: DemoSleep, stage: SleepStage, from: Long = s.session.startMs, to: Long = s.session.endMs) =
+            s.segments.filter { it.stage == stage.code && it.startMs >= from && it.endMs <= to }.sumOf { (it.endMs - it.startMs) / 60_000 }
+        var deepFirst = 0L; var deepSecond = 0L; var remFirst = 0L; var remSecond = 0L
+        for (s in set(set)) {
+            val mid = (s.session.startMs + s.session.endMs) / 2
+            deepFirst += minutes(s, SleepStage.DEEP, to = mid); deepSecond += minutes(s, SleepStage.DEEP, from = mid)
+            remFirst += minutes(s, SleepStage.REM, to = mid); remSecond += minutes(s, SleepStage.REM, from = mid)
+            assertTrue(minutes(s, SleepStage.AWAKE) > 0)
+        }
+        assertTrue(deepFirst > deepSecond)
+        assertTrue(remSecond > remFirst)
+    }
+    private fun set(s: DemoDataSet) = s.sleep
+}

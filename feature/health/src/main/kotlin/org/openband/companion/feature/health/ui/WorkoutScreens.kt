@@ -83,6 +83,7 @@ fun WorkoutScreen(
     modifier: Modifier = Modifier,
 ) {
     var startDialog by rememberSaveable { mutableStateOf<String?>(null) }
+    androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
     Column(
         modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()
             .verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding).padding(top = 12.dp, bottom = 24.dp),
@@ -123,6 +124,7 @@ fun WorkoutScreen(
                 g.items.forEach { WorkoutRowCard(it) { onOpenWorkout(it.id) } }
             }
         }
+    }
     }
     startDialog?.let { sport ->
         AlertDialog(

@@ -83,7 +83,7 @@ class RoomHealthRepository(private val db: AppDatabase) : HealthRepository {
 /** In-memory repository over a [DemoDataSet]; used by unit tests and screenshot tests (no Android needed). */
 class InMemoryHealthRepository(
     private val set: DemoDataSet,
-    profile: UserProfile = UserProfile(nickname = "Alex", heightCm = 175, weightKg = 72, age = 34),
+    profile: UserProfile = UserProfile(heightCm = 175, weightKg = 72, age = 34),
     demo: Boolean = true,
 ) : HealthRepository {
     override val profile: Flow<UserProfile> = flowOf(profile)

@@ -57,7 +57,7 @@ fun BarChart(
     val style = rememberChartStyle()
     val measurer = rememberMeasurer()
     val density = LocalDensity.current.density
-    var selected by remember(bars) { mutableStateOf(initialSelected) }
+    var selected by remember(bars) { mutableStateOf(initialSelected?.takeIf { bars.getOrNull(it)?.value?.let { v -> v > 0f } == true }) }
     var widthPx by remember { mutableFloatStateOf(0f) }
     val progress = remember(bars) { Animatable(0f) }
     LaunchedEffect(bars) { progress.animateTo(1f, tween(700, easing = FastOutSlowInEasing)) }
@@ -72,7 +72,8 @@ fun BarChart(
             .onSizeChanged { widthPx = it.width.toFloat() }
             .scrubInput(bars) { x ->
                 val pw = (widthPx - rightG).coerceAtLeast(1f)
-                selected = ((x / pw) * bars.size).toInt().coerceIn(0, bars.size - 1)
+                val i = ((x / pw) * bars.size).toInt().coerceIn(0, bars.size - 1)
+                if (bars[i].value > 0f) selected = i
             },
     ) {
         val plotR = size.width - rightG
@@ -136,7 +137,7 @@ fun StackedBarChart(
     val style = rememberChartStyle()
     val measurer = rememberMeasurer()
     val density = LocalDensity.current.density
-    var selected by remember(bars) { mutableStateOf(initialSelected) }
+    var selected by remember(bars) { mutableStateOf(initialSelected?.takeIf { (bars.getOrNull(it)?.segments?.sum() ?: 0f) > 0f }) }
     var widthPx by remember { mutableFloatStateOf(0f) }
     val progress = remember(bars) { Animatable(0f) }
     LaunchedEffect(bars) { progress.animateTo(1f, tween(700, easing = FastOutSlowInEasing)) }
@@ -156,7 +157,8 @@ fun StackedBarChart(
             .onSizeChanged { widthPx = it.width.toFloat() }
             .scrubInput(bars) { x ->
                 val pw = (widthPx - rightG).coerceAtLeast(1f)
-                selected = ((x / pw) * bars.size).toInt().coerceIn(0, bars.size - 1)
+                val i = ((x / pw) * bars.size).toInt().coerceIn(0, bars.size - 1)
+                if (bars[i].segments.sum() > 0f) selected = i
             },
     ) {
         val plotR = size.width - rightG
@@ -233,7 +235,7 @@ fun RangeBarChart(
     val style = rememberChartStyle()
     val measurer = rememberMeasurer()
     val density = LocalDensity.current.density
-    var selected by remember(items) { mutableStateOf(initialSelected) }
+    var selected by remember(items) { mutableStateOf(initialSelected?.takeIf { items.getOrNull(it)?.hasData == true }) }
     var widthPx by remember { mutableFloatStateOf(0f) }
     val progress = remember(items) { Animatable(0f) }
     LaunchedEffect(items) { progress.animateTo(1f, tween(700, easing = FastOutSlowInEasing)) }
@@ -249,7 +251,8 @@ fun RangeBarChart(
             .onSizeChanged { widthPx = it.width.toFloat() }
             .scrubInput(items) { x ->
                 val pw = (widthPx - rightG).coerceAtLeast(1f)
-                selected = ((x / pw) * items.size).toInt().coerceIn(0, items.size - 1)
+                val i = ((x / pw) * items.size).toInt().coerceIn(0, items.size - 1)
+                if (items[i].hasData) selected = i
             },
     ) {
         val plotR = size.width - rightG

@@ -63,7 +63,7 @@ class ScreenshotTest(private val dark: Boolean) {
 
         private val NOW = ZonedDateTime.of(2026, 12, 2, 18, 30, 0, 0, ZoneOffset.UTC).toInstant().toEpochMilli()
         private val env = Environment(ZoneOffset.UTC) { NOW }
-        private val profile = UserProfile(nickname = "Alex", heightCm = 175, weightKg = 72, age = 34)
+        private val profile = UserProfile(heightCm = 175, weightKg = 72, age = 34)
         private val repo = InMemoryHealthRepository(DemoDataGenerator.generate(NOW, ZoneOffset.UTC), profile)
         private fun <T> get(f: kotlinx.coroutines.flow.Flow<T>): T = runBlocking { f.first() }
         private fun detail(metric: Metric, period: Period) = get(detailUi(metric, PeriodSelection(period, env.today()), repo, env))
@@ -75,7 +75,7 @@ class ScreenshotTest(private val dark: Boolean) {
 
     private fun shoot(name: String, content: @Composable () -> Unit) {
         rule.setContent {
-            OpenBandTheme(darkTheme = dark) { Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { content() } }
+            OpenBandTheme(darkTheme = dark) { Box(Modifier.fillMaxSize()) { content() } }
         }
         rule.mainClock.advanceTimeBy(2_000)
         rule.waitForIdle()
@@ -89,12 +89,12 @@ class ScreenshotTest(private val dark: Boolean) {
 
     @Test fun health() { val ui = get(todayUi(repo, env)); shoot("health") { HealthScreen(ui, "Offline", "No band synced yet", {}, {}) } }
     @Test fun heartRateDay() = detailShot("heart_rate_day", Metric.HEART_RATE, Period.DAY, selected = 150)
-    @Test fun heartRateWeek() = detailShot("heart_rate_week", Metric.HEART_RATE, Period.WEEK, selected = 3)
+    @Test fun heartRateWeek() = detailShot("heart_rate_week", Metric.HEART_RATE, Period.WEEK, selected = 2)
     @Test fun sleepDay() = detailShot("sleep_day", Metric.SLEEP, Period.DAY, selected = 12)
-    @Test fun sleepWeek() = detailShot("sleep_week", Metric.SLEEP, Period.WEEK, selected = 4)
+    @Test fun sleepWeek() = detailShot("sleep_week", Metric.SLEEP, Period.WEEK, selected = 1)
     @Test fun spo2Day() = detailShot("spo2_day", Metric.SPO2, Period.DAY, selected = 2)
     @Test fun stressDay() = detailShot("stress_day", Metric.STRESS, Period.DAY, selected = 24)
-    @Test fun stepsWeek() = detailShot("steps_week", Metric.STEPS, Period.WEEK, selected = 5)
+    @Test fun stepsWeek() = detailShot("steps_week", Metric.STEPS, Period.WEEK, selected = 2)
     @Test fun caloriesMonth() = detailShot("calories_month", Metric.CALORIES, Period.MONTH)
 
     @Test fun workoutTab() { val ui = get(workoutListUi(repo, env)); shoot("workout_tab") { WorkoutScreen(ui, {}) } }

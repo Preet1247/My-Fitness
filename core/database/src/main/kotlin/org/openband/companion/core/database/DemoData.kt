@@ -148,30 +148,40 @@ object DemoDataGenerator {
         return DemoDataSet(steps, hr, spo2, stress, sleeps, workouts)
     }
 
-    /** Cycles of light -> deep -> light -> REM (~90 min) with early deep sleep and late REM, plus brief awakenings. */
+    /**
+     * 4-5 cycles of ~90 min: deep sleep mostly in the first half, REM growing toward morning, a few brief
+     * awakenings and a short settling-in period. Segments are contiguous and cover [startMs, endMs] exactly.
+     */
     internal fun sleepSegments(startMs: Long, endMs: Long, rnd: Random): List<SleepSegment> {
         val out = ArrayList<SleepSegment>()
         var t = startMs
-        fun add(stage: SleepStage, minutes: Int) {
+        fun add(stage: SleepStage, minutes: Double) {
             if (t >= endMs) return
-            val e = min(endMs, t + minutes * MIN)
-            if (e > t) out += SleepSegment(sessionId = 0, startMs = t, endMs = e, stage = stage.code)
+            val e = min(endMs, t + max(1, minutes.roundToInt()) * MIN)
+            out += SleepSegment(sessionId = 0, startMs = t, endMs = e, stage = stage.code)
             t = e
         }
-        add(SleepStage.AWAKE, rnd.nextInt(2, 8))
-        var cycle = 0
-        while (t < endMs) {
-            add(SleepStage.LIGHT, rnd.nextInt(12, 28))
-            add(SleepStage.DEEP, max(6, 42 - cycle * 9 + rnd.nextInt(-6, 7)))
-            add(SleepStage.LIGHT, rnd.nextInt(10, 22))
-            add(SleepStage.REM, 8 + cycle * 7 + rnd.nextInt(0, 9))
-            if (rnd.nextInt(3) == 0) add(SleepStage.AWAKE, rnd.nextInt(1, 6))
-            cycle++
+        val total = (endMs - startMs) / MIN.toDouble()
+        add(SleepStage.AWAKE, rnd.nextInt(3, 8).toDouble())
+        val lead = (t - startMs) / MIN.toDouble()
+        val n = (total / 90.0).roundToInt().coerceIn(4, 5)
+        val len = (total - lead) / n
+        for (c in 0 until n) {
+            val frac = if (n > 1) c / (n - 1.0) else 0.0
+            val awake = if (c < n - 1 && rnd.nextInt(10) < 7) rnd.nextInt(2, 6).toDouble() else 0.0
+            val l1 = len * 0.14
+            val deep = len * (0.32 - 0.26 * frac) * (0.9 + rnd.nextDouble() * 0.2)
+            val rem = len * (0.10 + 0.22 * frac) * (0.9 + rnd.nextDouble() * 0.2)
+            val l2 = (len - l1 - deep - rem - awake).coerceAtLeast(3.0)
+            add(SleepStage.LIGHT, l1); add(SleepStage.DEEP, deep); add(SleepStage.LIGHT, l2)
+            add(SleepStage.REM, rem)
+            if (awake > 0) add(SleepStage.AWAKE, awake)
         }
-        // Merge accidental adjacent same-stage segments
+        if (t < endMs) add(SleepStage.LIGHT, (endMs - t) / MIN.toDouble())
+        // Merge adjacent same-stage segments
         return out.fold(ArrayList<SleepSegment>()) { acc, s ->
             val last = acc.lastOrNull()
-            if (last != null && last.stage == s.stage && last.endMs == s.startMs) acc[acc.size - 1] = last.copy(endMs = s.endMs) else acc += s
+            if (last != null && last.stage == s.stage) acc[acc.size - 1] = last.copy(endMs = s.endMs) else acc += s
             acc
         }
     }

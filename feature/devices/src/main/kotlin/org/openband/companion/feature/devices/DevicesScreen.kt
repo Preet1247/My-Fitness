@@ -48,6 +48,7 @@ fun DevicesScreen(viewModel: DevicesViewModel, onPermissionResult: () -> Unit, m
     }
     DisposableEffect(Unit) { onDispose { viewModel.stopScan() } }
 
+    androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
     Column(
         modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -85,6 +86,7 @@ fun DevicesScreen(viewModel: DevicesViewModel, onPermissionResult: () -> Unit, m
                 item { InspectionCard(state.inspectedAddress, outcome) }
             }
         }
+    }
     }
 }
 

@@ -192,7 +192,7 @@ fun LaneTimelineChart(
     val style = rememberChartStyle()
     val measurer = rememberMeasurer()
     val density = LocalDensity.current.density
-    var selected by remember(segments) { mutableStateOf(initialSelected) }
+    var selected by remember(segments) { mutableStateOf(initialSelected?.takeIf { it in segments.indices }) }
     var widthPx by remember { mutableFloatStateOf(0f) }
     val progress = remember(segments) { Animatable(0f) }
     LaunchedEffect(segments) { progress.animateTo(1f, tween(800, easing = FastOutSlowInEasing)) }
@@ -219,33 +219,26 @@ fun LaneTimelineChart(
             drawAxisText(measurer, style, laneLabels[l], plotR + 8f * density, laneCenter(l), align = -1)
         }
         xLabels.forEach { drawAxisText(measurer, style, it.text, xOf(it.pos).coerceIn(16f * density, plotR - 14f * density), plotB + 14f * density) }
-        val blockH = laneH * 0.62f
+        val blockH = laneH * 0.7f
+        val connector = style.grid.copy(alpha = 0.9f)
+        val corner = CornerRadius(3f * density)
         clipRect(0f, 0f, plotR * progress.value + 1f, size.height) {
             segments.forEachIndexed { i, s ->
                 if (i > 0) {
                     val prev = segments[i - 1]
-                    if (abs(prev.end - s.start) < 1e-3f * (xMax - xMin)) {
+                    if (abs(prev.end - s.start) < 1e-3f * (xMax - xMin) && prev.lane != s.lane) {
                         val x = xOf(s.start)
-                        drawLine(
-                            Brush.verticalGradient(
-                                listOf(laneColors[prev.lane].copy(alpha = 0.5f), laneColors[s.lane].copy(alpha = 0.5f)),
-                                startY = laneCenter(prev.lane), endY = laneCenter(s.lane),
-                            ),
-                            Offset(x, laneCenter(prev.lane)), Offset(x, laneCenter(s.lane)), 1.5f * density,
-                        )
+                        drawLine(connector, Offset(x, laneCenter(prev.lane)), Offset(x, laneCenter(s.lane)), 1f * density)
                     }
                 }
             }
             segments.forEachIndexed { i, s ->
                 val dim = selected != null && selected != i
                 val x0 = xOf(s.start); val x1 = xOf(s.end)
-                val w = max(x1 - x0, 2f * density)
+                val w = max(x1 - x0, 1.5f * density)
                 drawRoundRect(
-                    Brush.verticalGradient(
-                        listOf(laneColors[s.lane].copy(alpha = if (dim) 0.4f else 1f), laneColors[s.lane].copy(alpha = if (dim) 0.3f else 0.78f)),
-                        startY = laneCenter(s.lane) - blockH / 2, endY = laneCenter(s.lane) + blockH / 2,
-                    ),
-                    Offset(x0, laneCenter(s.lane) - blockH / 2), Size(w, blockH), CornerRadius(minOf(blockH / 2, w / 2, 7f * density)),
+                    laneColors[s.lane].copy(alpha = if (dim) 0.45f else 1f),
+                    Offset(x0, laneCenter(s.lane) - blockH / 2), Size(w, blockH), corner,
                 )
             }
         }

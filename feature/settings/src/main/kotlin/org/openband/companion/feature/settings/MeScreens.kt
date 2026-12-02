@@ -73,6 +73,7 @@ fun MeScreen(
     onAbout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
     Column(
         modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding()
             .verticalScroll(rememberScrollState()).padding(horizontal = ScreenPadding).padding(top = 12.dp, bottom = 24.dp),
@@ -122,6 +123,7 @@ fun MeScreen(
             GroupDivider()
             SettingsRow("About", subtitle = "No account · No ads · No tracking", icon = Icons.Rounded.Info, onClick = onAbout)
         }
+    }
     }
 }
 

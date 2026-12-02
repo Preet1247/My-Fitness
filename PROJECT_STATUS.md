@@ -94,3 +94,9 @@ Shared brief: `docs/REA/WORKER_BRIEF.md`. | Feature tracing | Sonnet | Phase 2 p
 - Code: `Crc16Arc`, CRC-checked reassembler (drops bad packets), `L1Start` request/response, `V2PacketCipher`, `V1CcmCipher` — protocol 23 + security 29 tests pass.
 - Security note: the band protocol reuses the CTR keystream within a session and has no integrity tag (documented in BLE_PROTOCOL.md §9 PM review).
 - Still needs the band: which framing Band 11 uses (V2 assumed), band L1START_RSP values, bind-info fields, protobuf leaf fields, health-file layouts.
+
+## UI redesign — OpenBand 0.3 (2026-12-02)
+- `:core:designsystem` (own palette, Canvas charts), `:feature:health`; tabs Health / Workout / Device / Me; Day/Week/Month/Year detail screens for steps, calories, heart rate, sleep, SpO2, stress; workouts; demo data (flagged `isDemo`, removable); DB schema v2 with migration.
+- Original design (no Xiaomi assets/palette). PM reviewed all screenshots (`docs/screenshots/`), sent 4 fixes back (dark-mode contrast, hypnogram, tooltip defaults, greeting) — verified fixed.
+- 134 tests pass; offline APK still has no INTERNET. APK: `dist/OpenBand-offline-debug-0.3.apk`.
+- Estimates (calories, resting HR, sleep score, zones) are app-side estimates, labelled in UI; real band values replace them once sync works.
