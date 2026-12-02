@@ -3,12 +3,17 @@ package org.openband.companion.core.database
 import androidx.room.Database
 import androidx.room.RoomDatabase
 
+/** Single source of the Room schema version; also recorded in backup headers. */
+object DatabaseSchema {
+    const val VERSION = 1
+}
+
 @Database(
     entities = [
         Device::class, StepSample::class, HeartRateSample::class, Spo2Sample::class, StressSample::class,
         SleepSession::class, SleepSegment::class, Workout::class, AppSetting::class,
     ],
-    version = 1,
+    version = DatabaseSchema.VERSION,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {

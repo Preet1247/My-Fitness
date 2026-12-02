@@ -23,7 +23,9 @@ include(
     ":core:database",
     ":core:network",
     ":core:privacy",
+    ":core:backup",
     ":feature:dashboard",
     ":feature:devices",
     ":feature:settings",
+    ":feature:backup",
 )

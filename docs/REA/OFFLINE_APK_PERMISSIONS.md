@@ -16,3 +16,7 @@ uses-permission: name='org.openband.companion.DYNAMIC_RECEIVER_NOT_EXPORTED_PERM
 
 The `online` flavor adds only `android.permission.INTERNET`. The offline dex contains no `HttpUrlConnectionGateway`
 (`:core:network` is `onlineImplementation` only); the online dex does.
+
+## Update 2026-12-02 — after Backup & restore (WorkManager)
+PM re-check with `aapt2 dump permissions`: still **no `android.permission.INTERNET`**. Added by `androidx.work` for scheduled local backups:
+`WAKE_LOCK`, `ACCESS_NETWORK_STATE` (constraint tracking only, cannot open connections), `RECEIVE_BOOT_COMPLETED` (reschedule after reboot), `FOREGROUND_SERVICE`.

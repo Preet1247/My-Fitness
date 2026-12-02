@@ -17,6 +17,13 @@ Requirements: JDK 17+ (built with 21), Android SDK platform 35 and build-tools 3
 
 APKs: `app/build/outputs/apk/{offline,online}/debug/`.
 
+## Backup
+
+Settings -> "Backup & restore": encrypted `.obk` files (PBKDF2-HMAC-SHA256 310k iterations + AES-256-GCM), saved where you choose
+(Storage Access Framework), restored with the same password in one all-or-nothing transaction. Optional automatic backups
+(off by default; daily/weekly, keep last N, WorkManager, battery-not-low only) to a folder you pick. Nothing is uploaded;
+Android cloud backup stays disabled. A lost password means an unrecoverable backup. Format: `docs/BACKUP_FORMAT.md`.
+
 ## Flavors
 
 | Flavor | applicationId | INTERNET permission | Network code |

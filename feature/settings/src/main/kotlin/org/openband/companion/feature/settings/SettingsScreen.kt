@@ -34,7 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openband.companion.core.privacy.NetworkMode
 
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, modifier: Modifier = Modifier) {
+fun SettingsScreen(viewModel: SettingsViewModel, onOpenBackup: () -> Unit = {}, modifier: Modifier = Modifier) {
     val mode by viewModel.networkMode.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val resolver = LocalContext.current.contentResolver
@@ -86,6 +86,17 @@ fun SettingsScreen(viewModel: SettingsViewModel, modifier: Modifier = Modifier) 
                     onClick = { confirmDelete = true },
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 ) { Text("Delete all data") }
+            }
+        }
+
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Backup & restore", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Backups are encrypted and stay on your device or wherever you save them. OpenBand never uploads them.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                OutlinedButton(onClick = onOpenBackup) { Text("Backup & restore") }
             }
         }
 

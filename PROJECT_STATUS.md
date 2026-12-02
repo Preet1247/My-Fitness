@@ -84,3 +84,7 @@ Shared brief: `docs/REA/WORKER_BRIEF.md`. | Feature tracing | Sonnet | Phase 2 p
 1. **Hardware (user):** HCI snoop capture of the official app syncing with the Band 11; band firmware version; installed Mi Fitness version.
 2. Unknowns blocking band I/O: CRC16 poly/seed, L1 start handshake, AES-CCM nonce/tag details, bind-info fields, protobuf leaf fields.
 3. Can be done without the band: decompile CRC16 (`CRCUtil#CRC16`) and CCM parameter construction (`dse#c/f/g`, `CipherApiCall`) via REA; then implement L1 session logic against those (still flagged @Unverified until a capture confirms).
+
+## Backup & restore (Worker 5)
+- `:core:backup` (JVM crypto/format/retention, 18 tests) and `:feature:backup` (UI, WorkManager auto-backup) added; format in docs/BACKUP_FORMAT.md. Not yet tried on a device (UNKNOWN: SAF provider behaviour).
+- WorkManager adds WAKE_LOCK, ACCESS_NETWORK_STATE, RECEIVE_BOOT_COMPLETED, FOREGROUND_SERVICE; offline APK still has no INTERNET.

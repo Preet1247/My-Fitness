@@ -51,6 +51,7 @@ dependencies {
     implementation(project(":feature:dashboard"))
     implementation(project(":feature:devices"))
     implementation(project(":feature:settings"))
+    implementation(project(":feature:backup"))
     // Only the online flavor may contain the network gateway.
     "onlineImplementation"(project(":core:network"))
 

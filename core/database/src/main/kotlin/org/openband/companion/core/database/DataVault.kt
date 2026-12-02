@@ -1,5 +1,6 @@
 package org.openband.companion.core.database
 
+import androidx.room.withTransaction
 import java.io.OutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -102,6 +103,34 @@ class DataVault(private val db: AppDatabase) {
                 add("workout", Workout.serializer(), b.workouts)
                 add("app_setting", AppSetting.serializer(), b.settings)
             }
+        }
+    }
+
+    /**
+     * Replaces ALL data with [bundle] in one transaction: on any failure nothing changes.
+     * Rows keep their ids so sleep segments still point at their sessions.
+     */
+    suspend fun replaceAll(bundle: ExportBundle) {
+        require(bundle.format == "openband-export" && bundle.version == 1) { "Unsupported data bundle" }
+        db.withTransaction {
+            db.sleepDao().deleteAllSegments()
+            db.sleepDao().deleteAllSessions()
+            db.deviceDao().deleteAll()
+            db.stepDao().deleteAll()
+            db.heartRateDao().deleteAll()
+            db.spo2Dao().deleteAll()
+            db.stressDao().deleteAll()
+            db.workoutDao().deleteAll()
+            db.settingDao().deleteAll()
+            db.deviceDao().restoreAll(bundle.devices)
+            db.stepDao().insertAll(bundle.steps)
+            db.heartRateDao().insertAll(bundle.heartRate)
+            db.spo2Dao().insertAll(bundle.spo2)
+            db.stressDao().insertAll(bundle.stress)
+            db.sleepDao().restoreSessions(bundle.sleepSessions)
+            db.sleepDao().insertSegments(bundle.sleepSegments)
+            db.workoutDao().insertAll(bundle.workouts)
+            db.settingDao().restoreAll(bundle.settings)
         }
     }
 
