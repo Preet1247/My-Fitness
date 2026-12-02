@@ -14,7 +14,7 @@ Evidence base: `docs/REA/*`. Nothing here copies Xiaomi code; protocol constants
 | Module | Type | Responsibility |
 |---|---|---|
 | `:core:protocol` | Kotlin/JVM | L0 framing (8-byte header, magic `A5A5`, LE), L1 reliable transfer (CMD/DATA/ACK/NAK, seq, window, config TLVs), L2 channel mux (channel byte + opcode byte), CRC16 behind an interface (poly/seed **UNKNOWN**), protobuf message codecs (own `.proto`, added as fields are verified). |
-| `:core:security` | Kotlin/JVM | P-256 ECDH, HKDF-SHA256 (RFC 5869), HMAC-SHA256, AES-CCM (BouncyCastle lightweight API) with configurable tag length and nonce, and a session-key schedule for `miwear-auth` (verified layout: 16/16/4/4 out of a 64-byte okm). |
+| `:core:security` | Kotlin/JVM | P-256 ECDH, HKDF-SHA256 (RFC 5869), HMAC-SHA256, session-key schedule for `miwear-auth` (okm 64 B → 16/16/4/4). **V2 packet cipher = AES-128-CTR with IV = key** (app→band key okm[16..32), band→app okm[0..16)), VERIFIED. AES-CCM (4-byte tag, nonce IV4‖0‖ctr4) only for V1 queues and the auth exchange. |
 | `:core:bluetooth` | Android lib | BLE scan (filter service `0xFE95`), GATT connect, characteristic discovery (`0x50`, `0x5E`, `0x5F`), MTU negotiation, reconnection, foreground service (`connectedDevice` type). Bridges GATT bytes to `:core:protocol`. |
 | `:core:database` | Android lib | Room + SQLCipher. Entities: device, step/hr/spo2/stress samples, sleep sessions/segments, workouts, settings. Key in Android Keystore. Export/import JSON+CSV, full wipe. |
 | `:core:network` | Android lib | `NetworkGateway`: the single OkHttp/HttpURLConnection owner. Modes: OFFLINE (default), ONLINE (per-feature allowlist), LOCAL_NETWORK. Every request is logged to the privacy log. Absent from the `offline` flavor's dependency graph. |

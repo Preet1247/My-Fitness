@@ -274,3 +274,73 @@ Huami path (Amazfit-style devices): `HuamiApiImpl` exposes syncActivityDataFromD
 Spot-check: `i73.<clinit>` decompiled via REA (`ev_94ae02cf815f22e2738a6febe2a9d34ca806ca9bb224fc4627b7ef6ce5de0acb`) builds 14 static UUIDs through `kch.a(int)`:
 0xFE95 (service), 0x50, 0x51, 0x52, 0x53, 0x54, 0x55, 0x56, 0x57, 0x58, 0x59, 0x5A, 0x5E, 0x5F. Matches the GATT table above — **VERIFIED**.
 Everything in this file remains static-only; no band traffic has been captured yet.
+
+---
+
+## 9. PM-requested details (CRC16, header, CCM, L1 start)
+
+Worker 3, APK 9.8.348i. Machine-readable twin: `docs/REA/protocol_params.json`. Evidence ids are REA `ev_` prefixes (full ids in tool output).
+
+### 9.1 CRC16 in the L1 header — VERIFIED
+- `com.xiaomi.wearable.utils.CRCUtil#CRC16(int, byte[])` (`ev_deb98714…`). **The int argument is the byte count, not a seed**: callers pass `payload.length`. The accumulator starts at 0.
+- Table `TABLE_16` (`CRCUtil#<clinit>`, 256 ints, read from smali): table[1]=0xC0C1, table[128]=0xA001. It equals the table generated from reflected polynomial 0xA001 (normal form 0x8005), checked in Python for all 256 entries.
+- Update step: `crc = TABLE_16[(crc ^ b) & 0xFF] ^ (crc >>> 8)`. No final XOR. Result is truncated to a short and stored little-endian.
+- Catalogue name: **CRC-16/ARC** (a.k.a. LHA, IBM). width 16, poly 0x8005, init 0x0000, refin true, refout true, xorout 0x0000. Check("123456789") = **0xBB3D** (computed locally).
+- Seeds: DataPacket `<init>` (`ev_c62bf037…`), `CMDPacket$Companion#createCmdHeader` (`ev_27906e83…`) and receive-side `TransportL0#packetAssemble` (`ev_c630aa05…`) all use the same function with init 0. ACK/NAK packets: `ACKPacket` was not decompiled for this item; ACKs carry no payload in the paths seen, so their CRC is over an empty payload (0x0000). INFERRED.
+- Covered bytes: **payload only** (bytes 8..8+len). The 8-byte header is not covered. For CMD packets the payload is `cmd byte || TLVs`, so the cmd byte is covered.
+- Receive quirk (OBSERVED, `packetAssemble`): on CRC mismatch the code logs "crc error", pops one byte and calls `flushHeader`, but control then falls through to pop the whole packet and deliver it to L1. A reimplementation should simply drop on mismatch.
+- Two other `CRCUtil` copies (`com.xiaomi.miot.ble`, `com.xiaomi.fitness.common.utils`) have the same member set. Only `wearable.utils` was decompiled.
+
+### 9.2 L1 header bytes 0-7 — VERIFIED (`L1Packet#getBytes` `ev_9d1303d3…`, `L1Packet$Header$Companion#get` `ev_7f839ef0…`)
+| Off | Size | Field |
+|---|---|---|
+| 0 | 2 | magic A5 A5 (LE short -23131) |
+| 2 | 1 | `(frx << 4) | type`; type = low nibble (0 NAK, 1 ACK, 2 CMD, 3 DATA); frx = bit 4 only (`(b >> 4) & 1`); bits 5-7 ignored on read, zero on write |
+| 3 | 1 | seq, unsigned 8-bit (wraps at 256) |
+| 4 | 2 | length, u16 LE, **payload bytes only** (header excluded) |
+| 6 | 2 | crc16, LE |
+Constructors for DataPacket and CMD headers write magic 0, frx 0, seq 0 as placeholders; the sender fills magic and seq later (UNKNOWN where exactly; not needed for a client that sets them itself).
+
+### 9.3 Encryption — CORRECTION: V2 data path is AES-CTR, not CCM — VERIFIED
+`dse` AES-CCM (BouncyCastle) and the V2 session cipher are different things:
+
+**A. V2 encrypted L2 packets (`TaskQueueV2#enqueue` `ev_c3770836…`, `#dispatchMessage` `ev_b7d4733d…`)**
+- `CipherApiCall#encryptDataV2` / `#decryptDataV2` call `q0#b` / `q0#a` = `AES/CTR/NoPadding` (`ev_39092c1e…`, `ev_25dddafb…`). Smali (classes11.dex) confirms both the key and the IV argument are the same 16-byte array.
+- app→band: key = IV = `mAppKey` (okm[16..32)). band→app: key = IV = `mDeviceKey` (okm[0..16)). No tag, no AAD, no counter, no nonce, no length prefix. Ciphertext length equals plaintext length.
+- Consequence: each packet restarts the CTR keystream from the same IV (keystream reuse). This is the app's behaviour; it matters for interop, not for us to copy as a design.
+- Which packets: L2 op code 2 = encrypted, 1 = plain (`getOpCode`). `needEncrypt(type)` is true only for task types 101 and 112 (`ev_e10d466c…`); the receive side keys off the op code in the L2 header.
+- So the "tag length / nonce / counter" questions have no answer for V2: **no tag, no nonce, no counter**.
+
+**B. AES-CCM (used by the V1 queues and the auth exchange)** — `CipherApiCall#encryptData(int,byte[])` (`ev_ddd06418…`) / `#decryptData` (`ev_68fdf1ad…`); callers `BleTaskQueueV1#run`, `SppTaskQueueV1#buildSppPacket`; `dse#d/a` (`WearAuthV2#k` also calls `dse#d`).
+- Library: BouncyCastle CCM (`dse#g`, `ev_1699db31…`) with AES, **MAC size 32 bits (4 bytes)**, AAD = null/empty (`dse#d` -> `dse#e(...,null)`, `dse#a` -> `dse#b(...,null)`). `dse#f` encrypt returns ciphertext and 4-byte MAC concatenated; `dse#b` splits the last 4 bytes as MAC (`ev_a01505fa…`).
+- Nonce: 12 bytes, built little-endian: `IV(4) || 0x00000000 (4) || counter(4)`; counter is zeros when the counter is not used. app→band IV = `mAppIV` = okm[36..40) (`m`); band→app IV = `mDeviceIV` = okm[32..36) (`l`). Source: `WearAuthV2#k` smali stores okm[0..16)->j, [16..32)->k, [32..36)->l, [36..40)->m, and `WearAuthV2$2#onCallback` (`ev_84911e55…`) calls `updateKeys(j,k,l,m)` = (deviceKey, appKey, deviceIV, appIV) (`ev_9f125b52…`).
+- Keys: app→band = `mAppKey` (okm[16..32)); band→app = `mDeviceKey` (okm[0..16)).
+- Counter (`hk3`, `ev_710cb707…`, `ev_023a90f6…`, `ev_b8b97a5b…`, `ev_cb2c2793…`): used only when type == 101 (`shouldCheckCounter`, `ev_121d30d3…`) and only for app->band encrypt. 32-bit value = (high16 << 16 | low16); `a()` increments the low 16 bits and carries into the high 16 bits when the low half wraps from 0xFFFF to 0 (a plain 32-bit +1). Counter is incremented BEFORE each encrypt, so the first packet uses 1. The 4 counter bytes in the nonce are LE (low16 LE, high16 LE).
+- Wire prefix: when the counter is used, a 2-byte LE short (`hk3#b`, low 16 bits) is prepended to `ciphertext||mac`. The band's own counter is separate (`hk3#d/c/f`, fields c,d): on receive for type 101 the band's low16 comes in the first 2 bytes and `hk3#f` rejects non-increasing values (replay check); nonce uses the device counter bytes. Note the decompiled expression for reading the 2 prefix bytes looks mangled (possible decompiler artifact); verify against a capture. Direction counters are separate (app vs device), persisted via `e71`.
+- All other types: counter bytes = 0, no prefix.
+- Status: A VERIFIED; B VERIFIED except the byte-assembly of the prefix read (INFERRED) and carry detail.
+
+### 9.4 L1 start handshake — VERIFIED
+- App sends `L1START_REQ` (cmd byte 1) from `TransportV2#sendCmd` (`ev_8a3fabd9…`) via `TransportV2#prepare`/`TaskQueueV2#sendStartRequest` (`ev_5f312e25…`). It re-arms a delayed message (what 200 does on timeout: retry; delay constant UNKNOWN).
+- Payload = `CMDPacket$Companion#createCmdData` (`ev_5539af10…`), 21 bytes, TLV = type u8, length u16 LE, value:
+  - type 1 VERSION, len 3: 01 00 00
+  - type 2 MPS, len 2: 0xFC00 LE = 00 FC
+  - type 3 TX_WIN, len 2: 0x0020 LE = 20 00
+  - type 4 SEND_TIMEOUT, len 2: 0x2710 LE = 10 27
+  DEVICE_TYPE (5) and DEVICE_NAME (6) are not sent in the start request.
+- Full request packet hex shape: `A5 A5 02 <seq> 16 00 <crc LE> 01 | TLVs` (len = 22 = cmd byte + 21 bytes).
+- RSP (`TransportL1#onReceiveL1StartRSP` `ev_d4ded227…`, `#handleConfig` `ev_4b7bad24…`, `#configTypeProcess` `ev_26790aa8…`): parses the same TLV list after the cmd byte. Applied: MPS -> `control.setRemoteMPS` (2 bytes), TX_WIN -> `setRemoteTXWindow`. VERSION and SEND_TIMEOUT are only logged, not applied. Unknown types are logged. Then `setCmdExchanged(true)`, `cmdDataReceiver.onCmdReceive()`, `runNext()`.
+- If the band sends L1START_REQ itself, app replies L1START_RSP with the same default TLVs (`onReceiveL1StartReq`, `ev_e0ec7e62…`).
+- Sizes: the earlier doc's "remote TX window default 4" remains the pre-RSP default (`SAR_DEFAULT_TX_WIN_REMOTE`).
+
+### 9.5 Resolved from section 8 open questions
+- Open question 1 (CRC16 constants): resolved above.
+- Open question 2 (start payloads): app side resolved; the band's actual RSP values still need a capture (UNKNOWN).
+- Corrects the PM note that V2 uses AES-CCM with HKDF-derived l/m nonce bases: the HKDF split is right, but CCM is used by V1 paths only; V2 uses AES-CTR with IV = key.
+
+### PM review of §9 (2026-12-02)
+- AES mode strings in dex: `AES/CTR/NoPadding` present (classes5, classes6) — VERIFIED.
+- `q0.b(key, iv, data)` = `Cipher AES/CTR/NoPadding` with separate key and IV params; `CipherApiCall#encryptDataV2` calls `q0.b(mAppKey, mAppKey, input)` — key reused as IV — **VERIFIED by PM decompile**.
+- **Security observation:** within one session every V2 encrypted packet in a given direction uses the same AES-CTR keystream (fixed key, fixed IV, no counter). Two packets XORed reveal the XOR of their plaintexts, and there is no integrity tag. This is a property of the band protocol; an interoperable client must match it. OpenBand mitigates what it can: short sessions, no logging of raw ciphertext, and integrity relies on the L1 CRC only, so input parsing must be defensive.
+- CRC-16/ARC parameters accepted (standard catalogue check value 0xBB3D). OpenBand will **drop** packets with CRC mismatch (unlike the original, which logs and continues).
+- ARCHITECTURE.md updated: V2 data path = AES-128-CTR (key = IV), CCM only for V1 queues and the auth exchange.

@@ -1,0 +1,70 @@
+{
+  "_meta": {"apk": "mifitness-9.8.348i.apk", "sha256": "42958d4589654d9a9317b9b777f0a8b3c2637b8c8b11229308f9aea4143c2a33", "doc": "docs/REA/BLE_PROTOCOL.md section 9"},
+  "crc16": {
+    "status": "VERIFIED",
+    "name": "CRC-16/ARC",
+    "width": 16, "poly": "0x8005", "poly_reflected": "0xA001",
+    "init_by_packet_type": {"DATA": "0x0000", "CMD": "0x0000", "ACK": "0x0000 (INFERRED, empty payload)", "NAK": "0x0000 (INFERRED, empty payload)"},
+    "int_param_meaning": "byte count, not seed",
+    "refin": true, "refout": true, "xorout": "0x0000",
+    "covers": "payload only (bytes 8..8+len); header excluded; CMD payload includes the cmd byte",
+    "stored_as": "u16 little-endian at header offset 6",
+    "table": {"entries": 256, "t1": "0xC0C1", "t128": "0xA001"},
+    "check": "0xBB3D",
+    "evidence": ["ev_deb98714ab7b", "ev_c62bf0370eb2", "ev_27906e839c69", "ev_c630aa05e47d"]
+  },
+  "header": {
+    "status": "VERIFIED", "size": 8, "endianness": "little",
+    "magic": {"offset": 0, "size": 2, "bytes": "A5 A5"},
+    "type_frx": {"offset": 2, "size": 1, "layout": "(frx<<4)|type", "type_mask": "0x0F", "frx_bit": 4, "types": {"NAK": 0, "ACK": 1, "CMD": 2, "DATA": 3}},
+    "seq": {"offset": 3, "size": 1, "signed": false},
+    "length": {"offset": 4, "size": 2, "counts": "payload only"},
+    "crc": {"offset": 6, "size": 2},
+    "evidence": ["ev_9d1303d38b95", "ev_7f839ef0c7f4"]
+  },
+  "ccm": {
+    "status": "VERIFIED (V1/auth paths only); V2 data path is NOT CCM",
+    "v2_data_path": {
+      "cipher": "AES-128-CTR/NoPadding", "tag_bits": null, "nonce_len": null,
+      "iv": "same 16 bytes as the key", "aad": null, "counter": null,
+      "applies_to": "L2 op code 2; task types 101 and 112",
+      "key_app_to_band": "okm[16..32) (mAppKey)", "key_band_to_app": "okm[0..16) (mDeviceKey)",
+      "evidence": ["ev_39092c1e829f", "ev_25dddafb0dda", "ev_c3770836cd98", "ev_b7d4733d2b33"]
+    },
+    "tag_bits": 32,
+    "nonce_len": 12,
+    "nonce_layout": "IV4 || u32le(0) || counter4 (counter4 = 0 when counter unused)",
+    "iv_app_to_band": "okm[36..40) (m = mAppIV)",
+    "iv_band_to_app": "okm[32..36) (l = mDeviceIV)",
+    "aad": "empty (null)",
+    "key_app_to_band": "okm[16..32)",
+    "key_band_to_app": "okm[0..16)",
+    "tag_position": "appended after ciphertext (last 4 bytes)",
+    "counter": {
+      "used_when": "task type 101, app->band encrypt only (decrypt side checks band counter too)",
+      "width_bits": 32, "layout": "low16 + high16<<16", "nonce_bytes": "low16 LE then high16 LE",
+      "increment": "+1 before each encrypt, first value 1; carry into high16 when low16 wraps",
+      "separate_per_direction": true,
+      "wire_prefix": "2-byte LE low16 prepended to ciphertext||tag",
+      "replay_check": "hk3#f rejects non-increasing device counter",
+      "status": "VERIFIED except prefix read and carry detail (INFERRED)"
+    },
+    "evidence": ["ev_ddd06418129f", "ev_68fdf1ad35e2", "ev_710cb707d6f9", "ev_023a90f63f50", "ev_b8b97a5bc34c", "ev_cb2c2793d53a", "ev_9f125b5202fb", "ev_84911e55320b"]
+  },
+  "l1_start": {
+    "status": "VERIFIED (app side); band RSP values UNKNOWN",
+    "req_cmd_byte": 1, "rsp_cmd_byte": 2,
+    "req_payload_len": 22,
+    "tlvs": [
+      {"type": 1, "name": "VERSION", "len": 3, "value_hex": "010000"},
+      {"type": 2, "name": "MPS", "len": 2, "value_hex": "00FC", "value": 64512},
+      {"type": 3, "name": "TX_WIN", "len": 2, "value_hex": "2000", "value": 32},
+      {"type": 4, "name": "SEND_TIMEOUT", "len": 2, "value_hex": "1027", "value": 10000}
+    ],
+    "tlv_format": "type u8, length u16 LE, value",
+    "rsp_applied": {"MPS": "setRemoteMPS", "TX_WIN": "setRemoteTXWindow", "VERSION": "logged only", "SEND_TIMEOUT": "logged only"},
+    "band_rsp_values": null, "band_rsp_status": "UNKNOWN",
+    "retry_delay_ms": null, "retry_status": "UNKNOWN",
+    "evidence": ["ev_5539af10251", "ev_d4ded2274e1b", "ev_4b7bad24f359", "ev_26790aa87d4f", "ev_8a3fabd95fac"]
+  }
+}
