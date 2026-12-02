@@ -24,8 +24,10 @@ include(
     ":core:network",
     ":core:privacy",
     ":core:backup",
+    ":core:designsystem",
     ":feature:dashboard",
     ":feature:devices",
     ":feature:settings",
     ":feature:backup",
+    ":feature:health",
 )

@@ -14,7 +14,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
+import org.openband.companion.core.designsystem.OBCard
+import org.openband.companion.core.designsystem.OBScaffold
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -34,7 +35,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openband.companion.core.privacy.NetworkMode
 
 @Composable
-fun SettingsScreen(viewModel: SettingsViewModel, onOpenBackup: () -> Unit = {}, modifier: Modifier = Modifier) {
+fun SettingsScreen(viewModel: SettingsViewModel, onOpenBackup: () -> Unit = {}, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null) {
     val mode by viewModel.networkMode.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val resolver = LocalContext.current.contentResolver
@@ -47,14 +48,10 @@ fun SettingsScreen(viewModel: SettingsViewModel, onOpenBackup: () -> Unit = {}, 
         if (uri != null) viewModel.export(ExportKind.CSV_ZIP) { resolver.openOutputStream(uri) }
     }
 
-    Column(
-        modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text("Settings", style = MaterialTheme.typography.headlineSmall)
+    OBScaffold("Data & network", onBack, modifier) {
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        OBCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("Network", style = MaterialTheme.typography.titleMedium)
                 if (!viewModel.networkSelectable) {
                     Text("Offline — this build cannot access the internet")
@@ -76,8 +73,8 @@ fun SettingsScreen(viewModel: SettingsViewModel, onOpenBackup: () -> Unit = {}, 
             }
         }
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OBCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Your data", style = MaterialTheme.typography.titleMedium)
                 Text("Everything is stored encrypted on this phone. Exports go only where you save them.", style = MaterialTheme.typography.bodySmall)
                 OutlinedButton(onClick = { jsonLauncher.launch("openband-export.json") }) { Text("Export JSON") }
@@ -89,8 +86,8 @@ fun SettingsScreen(viewModel: SettingsViewModel, onOpenBackup: () -> Unit = {}, 
             }
         }
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OBCard(Modifier.fillMaxWidth()) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Backup & restore", style = MaterialTheme.typography.titleMedium)
                 Text(
                     "Backups are encrypted and stay on your device or wherever you save them. OpenBand never uploads them.",
@@ -104,8 +101,8 @@ fun SettingsScreen(viewModel: SettingsViewModel, onOpenBackup: () -> Unit = {}, 
             Text(it, style = MaterialTheme.typography.bodyMedium)
         }
 
-        Card(Modifier.fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
+        OBCard(Modifier.fillMaxWidth()) {
+            Column {
                 Text("About", style = MaterialTheme.typography.titleMedium)
                 Text("OpenBand — independent, privacy-first companion. Pre-alpha, read-only, not yet tested on a band.", style = MaterialTheme.typography.bodyMedium)
             }

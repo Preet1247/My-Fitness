@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.roborazzi)
 }
 
 android {
@@ -42,6 +43,20 @@ android {
         compose = true
         buildConfig = true
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            isReturnDefaultValues = true
+            // Compose test activity (ui-test-manifest) is debug-only, so screenshot tests run on debug variants only.
+            all { t -> if (t.name.contains("Release")) t.exclude("**/ScreenshotTest*") }
+        }
+    }
+}
+
+roborazzi {
+    // Screenshot tests write to docs/screenshots/{light,dark}; see ScreenshotTest.
+    outputDir.set(rootProject.layout.projectDirectory.dir("docs/screenshots"))
 }
 
 dependencies {
@@ -52,6 +67,8 @@ dependencies {
     implementation(project(":feature:devices"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:backup"))
+    implementation(project(":feature:health"))
+    implementation(project(":core:designsystem"))
     // Only the online flavor may contain the network gateway.
     "onlineImplementation"(project(":core:network"))
 
@@ -63,4 +80,12 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.kotlinx.coroutines.android)
+
+    testImplementation(libs.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.kotlinx.coroutines.test)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

@@ -11,7 +11,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import org.openband.companion.core.designsystem.OBCard
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -32,7 +38,7 @@ import org.openband.companion.core.bluetooth.ScannedBand
 
 /** @param onPermissionResult called after the permission dialog so the app can refresh Bluetooth status. */
 @Composable
-fun DevicesScreen(viewModel: DevicesViewModel, onPermissionResult: () -> Unit, modifier: Modifier = Modifier) {
+fun DevicesScreen(viewModel: DevicesViewModel, onPermissionResult: () -> Unit, modifier: Modifier = Modifier, onBack: (() -> Unit)? = null) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
@@ -42,8 +48,14 @@ fun DevicesScreen(viewModel: DevicesViewModel, onPermissionResult: () -> Unit, m
     }
     DisposableEffect(Unit) { onDispose { viewModel.stopScan() } }
 
-    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Devices", style = MaterialTheme.typography.headlineSmall)
+    Column(
+        modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") }
+            Text("Add device", style = MaterialTheme.typography.headlineSmall)
+        }
         Text(
             "Looks for nearby bands and can connect once to list which protocol characteristics exist. " +
                 "Nothing is written to the band. Pre-alpha: not yet tested on a band.",
@@ -78,8 +90,8 @@ fun DevicesScreen(viewModel: DevicesViewModel, onPermissionResult: () -> Unit, m
 
 @Composable
 private fun BandRow(band: ScannedBand, enabled: Boolean, busy: Boolean, onInspect: () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    OBCard(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(band.name ?: "Unnamed band", style = MaterialTheme.typography.titleMedium)
                 Text("${maskAddress(band.address)}  ·  ${band.rssi} dBm", style = MaterialTheme.typography.bodySmall)
@@ -93,8 +105,8 @@ private fun BandRow(band: ScannedBand, enabled: Boolean, busy: Boolean, onInspec
 
 @Composable
 private fun InspectionCard(address: String?, outcome: InspectionOutcome) {
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    OBCard(Modifier.fillMaxWidth()) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Inspection ${address?.let(::maskAddress) ?: ""}", style = MaterialTheme.typography.titleMedium)
             when (outcome) {
                 is InspectionOutcome.Failed -> Text("Failed: ${outcome.reason}")

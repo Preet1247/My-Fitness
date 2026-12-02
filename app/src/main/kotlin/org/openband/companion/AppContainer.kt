@@ -11,7 +11,10 @@ import kotlinx.coroutines.flow.flowOn
 import org.openband.companion.core.bluetooth.BandScanner
 import org.openband.companion.core.bluetooth.BluetoothAvailability
 import org.openband.companion.core.bluetooth.GattConnection
+import org.openband.companion.core.database.AppDatabase
 import org.openband.companion.core.database.DataVault
+import org.openband.companion.core.database.DemoDataStore
+import org.openband.companion.core.database.ProfileRepository
 import org.openband.companion.core.database.SecureDatabase
 import org.openband.companion.core.privacy.BluetoothStatus
 import org.openband.companion.core.privacy.DatabaseStatus
@@ -19,6 +22,8 @@ import org.openband.companion.core.privacy.NetworkModeRepository
 import org.openband.companion.core.privacy.PrivacyLog
 import org.openband.companion.core.privacy.PrivacyStatus
 import org.openband.companion.core.privacy.PrivacyStatusProvider
+import org.openband.companion.feature.health.HealthRepository
+import org.openband.companion.feature.health.RoomHealthRepository
 
 class AppContainer(private val context: Context) {
     val privacyLog = PrivacyLog()
@@ -33,7 +38,11 @@ class AppContainer(private val context: Context) {
     val connectedDevice = MutableStateFlow<String?>(null)
 
     /** Opened lazily (Keystore + SQLCipher), only when data is exported or wiped. */
-    val vault: DataVault by lazy { DataVault(SecureDatabase.get(context)) }
+    val database: AppDatabase by lazy { SecureDatabase.get(context) }
+    val vault: DataVault by lazy { DataVault(database) }
+    val healthRepository: HealthRepository by lazy { RoomHealthRepository(database) }
+    val profileRepository: ProfileRepository by lazy { ProfileRepository(database.settingDao()) }
+    val demoStore: DemoDataStore by lazy { DemoDataStore(database) }
 
     private val bluetoothRefresh = MutableStateFlow(0)
 

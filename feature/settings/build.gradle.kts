@@ -11,6 +11,7 @@ android {
 
 dependencies {
     implementation(project(":core:privacy"))
+    implementation(project(":core:designsystem"))
     implementation(project(":core:database"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
