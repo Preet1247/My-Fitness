@@ -6,11 +6,17 @@ package org.openband.companion.core.protocol
  * `size >= header + length`).
  *
  * Behaviour: bytes before a magic are discarded; a header with an unknown type or a packet whose
- * CRC does not match is skipped by one byte and scanning resumes (resync). With [crc16] == null no
- * CRC check is made (analysis of captures only). Not thread-safe.
+ * CRC does not match is DROPPED (never delivered) and scanning resumes one byte later (resync).
+ * This deliberately differs from the reference, which logs "crc error" but still delivers the packet
+ * (BLE_PROTOCOL.md 9.1 "Receive quirk", PM review of 9). Each drop increments [crcErrors] and calls
+ * [onCrcError] (header of the rejected packet). With [crc16] == null no CRC check is made
+ * (analysis of captures only). Not thread-safe.
  */
-@Inferred("BLE_PROTOCOL.md 3.1 (TransportL0#onDataReceive, packetAssemble/flushHeader)")
-class L1StreamReassembler(private val crc16: Crc16?) {
+@Inferred("BLE_PROTOCOL.md 3.1/9.1 (TransportL0#onDataReceive, packetAssemble/flushHeader); CRC-drop policy is OpenBand's own")
+class L1StreamReassembler(
+    private val crc16: Crc16? = Crc16Arc,
+    private val onCrcError: ((L1Header) -> Unit)? = null,
+) {
     private var buf = ByteArray(256)
     private var len = 0
 
@@ -53,6 +59,7 @@ class L1StreamReassembler(private val crc16: Crc16?) {
             val payload = buf.copyOfRange(pos + L1Header.SIZE, end)
             if (crc16 != null && crc16.compute(payload) != header.crc) {
                 crcErrors++
+                onCrcError?.invoke(header)
                 pos += 1; droppedBytes += 1
                 continue
             }

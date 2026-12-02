@@ -9,7 +9,7 @@ import org.openband.companion.core.protocol.Verified
  *
  * The byte layout is VERIFIED (static analysis only, not yet seen on a band). The ROLES are
  * INFERRED: in the reference `part1Key` verifies the device's confirm HMAC, `part2Key` is the app
- * key (also the AES-CCM key of the first encrypted packet) and `part3`/`part4` are nonce/counter
+ * key (app->band key: AES-128-CTR on V2, AES-CCM on V1 and for the first encrypted auth packet) and `part3`/`part4` are nonce/counter
  * bases. Which of `p1`/`p2` is the app random and which the device random is INFERRED as well, so
  * the names here are deliberately neutral.
  */

@@ -81,3 +81,60 @@ class L1Command(val code: L1CommandCode, val items: List<ConfigItem> = emptyList
         }
     }
 }
+
+/** Negotiated values from an L1START_RSP; [items] preserves every TLV (also VERSION, SEND_TIMEOUT, unknown). */
+class L1StartResponse(
+    /** MPS (u16 LE) the band announced, or null if absent or not 2 bytes. */
+    @Unverified("BLE_PROTOCOL.md 9.4: band-side RSP values UNKNOWN until captured")
+    val mps: Int?,
+    /** TX window (u16 LE) the band announced, or null if absent or not 2 bytes. */
+    @Unverified("BLE_PROTOCOL.md 9.4: band-side RSP values UNKNOWN until captured")
+    val txWindow: Int?,
+    val items: List<ConfigItem>,
+)
+
+/**
+ * L1START_REQ builder and L1START_RSP parser (BLE_PROTOCOL.md 9.4).
+ * The request is 22 payload bytes: `01 | 01 03 00 01 00 00 | 02 02 00 00 FC | 03 02 00 20 00 | 04 02 00 10 27`
+ * (cmd byte, then TLVs: type u8, length u16 LE, value; the CRC covers all 22 bytes).
+ */
+object L1Start {
+    const val DEFAULT_MPS = 0xFC00
+    const val DEFAULT_TX_WINDOW = 0x20
+    const val DEFAULT_SEND_TIMEOUT_MS = 10_000
+
+    /** The app's request payload (the L1 CMD packet payload; wrap it in a CMD [L1Packet]). */
+    @Verified("BLE_PROTOCOL.md 9.4 (CMDPacket\$Companion#createCmdData ev_5539af10, TransportV2#sendCmd ev_8a3fabd9)")
+    fun buildRequest(
+        mps: Int = DEFAULT_MPS,
+        txWindow: Int = DEFAULT_TX_WINDOW,
+        sendTimeoutMs: Int = DEFAULT_SEND_TIMEOUT_MS,
+    ): ByteArray {
+        require(mps in 0..0xFFFF && txWindow in 0..0xFFFF && sendTimeoutMs in 0..0xFFFF) { "value must fit u16" }
+        return L1Command(
+            L1CommandCode.L1START_REQ,
+            listOf(
+                ConfigItem(ConfigType.VERSION, byteArrayOf(1, 0, 0)),
+                ConfigItem(ConfigType.MPS, u16(mps)),
+                ConfigItem(ConfigType.TX_WIN, u16(txWindow)),
+                ConfigItem(ConfigType.SEND_TIMEOUT, u16(sendTimeoutMs)),
+            ),
+        ).encode()
+    }
+
+    /**
+     * Parses an L1START_RSP payload. Returns null if it is not a well-formed L1START_RSP command.
+     * Only MPS and TX_WIN are interpreted (the reference applies just those two); the rest is preserved.
+     */
+    @Verified("BLE_PROTOCOL.md 9.4 (TransportL1#onReceiveL1StartRSP ev_d4ded227, #handleConfig ev_4b7bad24, #configTypeProcess ev_26790aa8)")
+    fun parseResponse(payload: ByteArray): L1StartResponse? {
+        val cmd = L1Command.decode(payload) ?: return null
+        if (cmd.code != L1CommandCode.L1START_RSP) return null
+        fun u16Of(t: ConfigType): Int? = cmd.items.lastOrNull { it.typeCode == t.code }
+            ?.value?.takeIf { it.size == 2 }
+            ?.let { (it[0].toInt() and 0xFF) or ((it[1].toInt() and 0xFF) shl 8) }
+        return L1StartResponse(u16Of(ConfigType.MPS), u16Of(ConfigType.TX_WIN), cmd.items)
+    }
+
+    private fun u16(v: Int) = byteArrayOf(v.toByte(), (v ushr 8).toByte())
+}

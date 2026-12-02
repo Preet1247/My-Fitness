@@ -26,18 +26,21 @@ class L1DecodeException(val error: L1Error) : Exception("L1 decode failed: $erro
  * | 4 | 2 | payload length |
  * | 6 | 2 | crc16 |
  *
- * Source: BLE_PROTOCOL.md 3.1 (`L1Packet#getBytes`, `L1Packet$Header$Companion#get`).
- * Order of seq/length is stated explicitly there (seq at byte 3, length at bytes 4-5).
+ * Source: BLE_PROTOCOL.md 9.2 (`L1Packet#getBytes`, `L1Packet$Header$Companion#get`):
+ * seq is an unsigned byte at offset 3, length (payload only, header excluded) a u16 LE at 4-5.
  */
-@Verified("BLE_PROTOCOL.md 3.1 (L1Packet#getBytes); static analysis only, not checked on a band")
+@Verified("BLE_PROTOCOL.md 9.2 (L1Packet#getBytes ev_9d1303d3, L1Packet\$Header\$Companion#get ev_7f839ef0); static analysis only, not checked on a band")
 data class L1Header(
-    /** Bit 4 of byte 2 (`HEADER_FRX`=1 / `HEADER_NRX`=0). Meaning of the flag is UNKNOWN. */
-    @Unverified("BLE_PROTOCOL.md 3.1: flag semantics not documented")
+    /**
+     * Bit 4 of byte 2 (`HEADER_FRX`=1 / `HEADER_NRX`=0); bits 5-7 are ignored on read, zero on write.
+     * The meaning of the flag is UNKNOWN, but its position is verified.
+     */
+    @Verified("BLE_PROTOCOL.md 9.2 (frx = (b >> 4) & 1)")
     val frx: Boolean,
     val type: L1PacketType,
     val seq: Int,
     val payloadLength: Int,
-    @Unverified("BLE_PROTOCOL.md 3.1: CRC algorithm and exact coverage UNKNOWN")
+    @Verified("BLE_PROTOCOL.md 9.1: CRC-16/ARC over payload bytes only, u16 LE")
     val crc: Int,
 ) {
     init {
@@ -96,8 +99,11 @@ class L1Packet(
     /** CRC as read from the wire (set by [decode]); ignored by [encode], which recomputes it. */
     val crc: Int = 0,
 ) {
-    /** Serialises header and payload; the header CRC is computed over the payload with [crc16]. */
-    fun encode(crc16: Crc16): ByteArray {
+    /**
+     * Serialises header and payload; the header CRC is computed over the payload only with [crc16]
+     * (default [Crc16Arc]). For CMD packets the payload includes the command byte.
+     */
+    fun encode(crc16: Crc16 = Crc16Arc): ByteArray {
         require(payload.size <= L1Header.MAX_PAYLOAD) { "payload too large" }
         val out = ByteArray(L1Header.SIZE + payload.size)
         L1Header(frx, type, seq, payload.size, crc16.compute(payload)).encodeInto(out)
@@ -115,9 +121,10 @@ class L1Packet(
     companion object {
         /**
          * Decodes exactly one packet from the start of [data] (extra trailing bytes are ignored).
-         * With [verifyWith] == null the CRC is not checked (use only for offline analysis).
+         * The CRC is verified with [verifyWith] (default [Crc16Arc]); null skips the check
+         * (use only for offline analysis).
          */
-        fun decode(data: ByteArray, verifyWith: Crc16?): L1Packet {
+        fun decode(data: ByteArray, verifyWith: Crc16? = Crc16Arc): L1Packet {
             val h = L1Header.decode(data)
             val end = L1Header.SIZE + h.payloadLength
             if (data.size < end) throw L1DecodeException(L1Error.INCOMPLETE_PAYLOAD)

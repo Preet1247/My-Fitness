@@ -88,3 +88,9 @@ Shared brief: `docs/REA/WORKER_BRIEF.md`. | Feature tracing | Sonnet | Phase 2 p
 ## Backup & restore (Worker 5)
 - `:core:backup` (JVM crypto/format/retention, 18 tests) and `:feature:backup` (UI, WorkManager auto-backup) added; format in docs/BACKUP_FORMAT.md. Not yet tried on a device (UNKNOWN: SAF provider behaviour).
 - WorkManager adds WAKE_LOCK, ACCESS_NETWORK_STATE, RECEIVE_BOOT_COMPLETED, FOREGROUND_SERVICE; offline APK still has no INTERNET.
+
+## Protocol parameters (2026-12-02)
+- REA (worker, PM-verified): L1 CRC = CRC-16/ARC over payload; header layout confirmed; **V2 encrypted packets = AES-128-CTR with IV = key** (PM decompile of `CipherApiCall#encryptDataV2` → `q0.b(mAppKey, mAppKey, ·)`); AES-CCM only on V1 queues/auth; L1START_REQ = 22 bytes exactly.
+- Code: `Crc16Arc`, CRC-checked reassembler (drops bad packets), `L1Start` request/response, `V2PacketCipher`, `V1CcmCipher` — protocol 23 + security 29 tests pass.
+- Security note: the band protocol reuses the CTR keystream within a session and has no integrity tag (documented in BLE_PROTOCOL.md §9 PM review).
+- Still needs the band: which framing Band 11 uses (V2 assumed), band L1START_RSP values, bind-info fields, protobuf leaf fields, health-file layouts.

@@ -104,7 +104,7 @@ Priority: default 0, highest 10 (`L2Packet` constants); `TaskQueueV2#getPriority
 | 0xC7 | TYPE_WEARABLE | app-level | - |
 
 Encryption: `CipherApiCall#encryptDataV2` / `decryptDataV2` (key from the auth stage; out of scope). Inbound: `TaskQueueV2#dispatchMessage(BB[B)` decrypts when the channel opcode is 2, then `WearApiCall#handleData(type, bytes)`; PB (0x64) replies are matched to the pending `WearApiTask`.
-Encryption algorithm and nonce/counter: UNKNOWN here (`CipherApiCall` / `getCryptoCounter` exist; V1 path logs a crypto counter reset in `BleTaskQueueV1#initChannels`).
+Encryption algorithm and nonce/counter: superseded — see §9.3 (V2 = AES-128-CTR, IV = key). Original note: UNKNOWN here (`CipherApiCall` / `getCryptoCounter` exist; V1 path logs a crypto counter reset in `BleTaskQueueV1#initChannels`).
 
 ### 3.5 V1 queue (older firmware)
 `BleTaskQueueV1` writes frames directly on the V1 characteristics: proto TX/RX (0x52/0x51), fitness (0x53), voice (0x54), mass (0x55), OTA (0x57/0x56), sensor (0x5A). Each callback gets `(byte type, byte[] data)` (`wr8#c(B[B)`), i.e. a 1-byte data-type prefix exists on this path; its layout is UNKNOWN.
