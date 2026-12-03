@@ -33,6 +33,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.openband.companion.core.backup.BackupFormat
 
@@ -183,6 +185,9 @@ fun BackupScreen(viewModel: BackupViewModel, onBack: () -> Unit, modifier: Modif
 private fun folderLabel(uri: android.net.Uri?): String =
     uri?.lastPathSegment?.substringAfterLast(':')?.ifBlank { null } ?: "chosen folder"
 
+/** Password entry must not appear in screenshots, screen recordings or the recents thumbnail (FLAG_SECURE on the dialog window). */
+internal val PasswordDialogProperties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn)
+
 @Composable
 private fun PasswordDialog(
     title: String,
@@ -198,6 +203,7 @@ private fun PasswordDialog(
     val valid = if (askTwice) !tooShort && !mismatch else pw.isNotEmpty()
     AlertDialog(
         onDismissRequest = onCancel,
+        properties = PasswordDialogProperties,
         title = { Text(title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

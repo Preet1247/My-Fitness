@@ -65,4 +65,23 @@ class NetworkGatewayTest {
             server.close()
         }
     }
+
+    @Test fun oversizedResponseIsRejectedNotBuffered() = runTest {
+        val server = ServerSocket(0, 1, InetAddress.getLoopbackAddress())
+        val t = thread {
+            server.accept().use { c ->
+                c.getInputStream().bufferedReader().readLine()
+                c.getOutputStream().write(("HTTP/1.1 200 OK\r\nContent-Length: 100\r\nConnection: close\r\n\r\n" + "x".repeat(100)).toByteArray())
+            }
+        }
+        try {
+            val log = PrivacyLog()
+            val gw = HttpUrlConnectionGateway({ NetworkMode.LOCAL_NETWORK }, setOf("test"), log, maxResponseBytes = 10)
+            val r = gw.execute(NetworkRequest("http://127.0.0.1:${server.localPort}/x", "test"))
+            assertEquals(NetworkResult.Failure("ResponseTooLarge"), r)
+        } finally {
+            t.join(2000)
+            server.close()
+        }
+    }
 }

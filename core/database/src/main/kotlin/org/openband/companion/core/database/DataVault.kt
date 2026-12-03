@@ -38,6 +38,16 @@ object Csv {
     fun escape(cell: String): String =
         if (cell.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + cell.replace("\"", "\"\"") + "\"" else cell
 
+    /**
+     * Spreadsheet formula-injection guard (OWASP "CSV injection"): a TEXT cell that starts with `=`, `+`, `-`, `@`,
+     * TAB or CR is prefixed with an apostrophe so Excel/Sheets/LibreOffice show it as text instead of running it.
+     * Numbers are never passed through here, so negative values stay numeric.
+     */
+    fun guardText(cell: String): String =
+        if (cell.isNotEmpty() && cell[0] in FORMULA_TRIGGERS) "'$cell" else cell
+
+    private val FORMULA_TRIGGERS = charArrayOf('=', '+', '-', '@', '\t', '\r')
+
     private val json = Json
 
     fun <T> table(serializer: KSerializer<T>, rows: List<T>): String {
@@ -49,7 +59,7 @@ object Csv {
             sb.append(columns.joinToString(",") { c ->
                 when (val v = obj[c]) {
                     null, JsonNull -> ""
-                    is JsonPrimitive -> escape(v.content)
+                    is JsonPrimitive -> escape(if (v.isString) guardText(v.content) else v.content)
                     else -> escape(v.toString())
                 }
             }).append("\r\n")
