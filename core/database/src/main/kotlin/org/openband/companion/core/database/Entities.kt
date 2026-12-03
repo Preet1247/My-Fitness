@@ -18,6 +18,16 @@ data class Device(
     val model: String? = null,
     val addedAtMs: Long,
     val lastSyncMs: Long? = null,
+    // --- schema v3: saved device profile ---
+    val nickname: String? = null,
+    /** Firmware version, ONLY if it was read from the band; never guessed. */
+    val firmware: String? = null,
+    /** Value of GATT characteristic 0x50 as "a.b.c" if read (protocol interface version, INFERRED; not firmware). */
+    val protocolVersion: String? = null,
+    val autoReconnect: Boolean = false,
+    val lastConnectedMs: Long? = null,
+    /** Comma-separated names of capabilities VERIFIED on this band. Empty = all Unknown. */
+    val capabilities: String = "",
 )
 
 @Serializable
@@ -110,4 +120,52 @@ data class Workout(
 data class AppSetting(
     @PrimaryKey val key: String,
     val value: String,
+)
+
+/** A real battery reading from the band. Rows exist only after a verified read path; nothing is simulated. */
+@Serializable
+@Entity(tableName = "battery_reading", indices = [Index("deviceId", "timestampMs", unique = true)])
+data class BatteryReading(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val deviceId: String,
+    val timestampMs: Long,
+    val percent: Int,
+    val charging: Boolean? = null,
+)
+
+/**
+ * One connection state transition. Holds no Bluetooth address and no payload; [kind] is a state name and
+ * [detail] a short machine-readable note such as "GATT_ERROR_133 status=133". Capped at 500 rows.
+ */
+@Serializable
+@Entity(tableName = "connection_log", indices = [Index("timestampMs")])
+data class ConnectionLogEntry(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val deviceId: String,
+    val timestampMs: Long,
+    val kind: String,
+    val detail: String? = null,
+)
+
+/** Resume point of a sync job: cursorMs is the first record NOT yet stored. */
+@Serializable
+@Entity(tableName = "sync_checkpoint", primaryKeys = ["deviceId", "dataType"])
+data class SyncCheckpoint(
+    val deviceId: String,
+    val dataType: String,
+    val cursorMs: Long,
+    val updatedAtMs: Long,
+)
+
+/**
+ * Per-app notification rule. Only apps SEEN by the notification listener appear here (no package-list permission).
+ * Stores metadata only: package name, label, allow flag, last seen. Never notification content.
+ */
+@Serializable
+@Entity(tableName = "notification_app")
+data class NotificationApp(
+    @PrimaryKey val packageName: String,
+    val label: String,
+    val allowed: Boolean,
+    val lastSeenMs: Long,
 )

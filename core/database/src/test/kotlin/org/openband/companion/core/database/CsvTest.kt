@@ -17,7 +17,7 @@ class CsvTest {
             listOf(Device(id = "d1", name = "Band, test", address = "XX", model = null, addedAtMs = 5)),
         )
         assertEquals(
-            "id,name,address,model,addedAtMs,lastSyncMs\r\nd1,\"Band, test\",XX,,5,\r\n",
+            "id,name,address,model,addedAtMs,lastSyncMs,nickname,firmware,protocolVersion,autoReconnect,lastConnectedMs,capabilities\r\nd1,\"Band, test\",XX,,5,,,,,,,\r\n",
             csv,
         )
     }

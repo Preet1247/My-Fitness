@@ -14,6 +14,66 @@ interface DeviceDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun upsert(device: Device)
     @Query("SELECT * FROM device ORDER BY addedAtMs") suspend fun all(): List<Device>
     @Query("DELETE FROM device WHERE id = :id") suspend fun delete(id: String)
+    @Query("SELECT * FROM device ORDER BY addedAtMs") fun observeAll(): Flow<List<Device>>
+    @Query("SELECT * FROM device WHERE id = :id") fun observe(id: String): Flow<Device?>
+    @Query("SELECT * FROM device WHERE id = :id") suspend fun get(id: String): Device?
+    @Query("SELECT * FROM device WHERE address = :address LIMIT 1") suspend fun byAddress(address: String): Device?
+    @Query("UPDATE device SET nickname = :nickname WHERE id = :id") suspend fun setNickname(id: String, nickname: String?)
+    @Query("UPDATE device SET autoReconnect = :on WHERE id = :id") suspend fun setAutoReconnect(id: String, on: Boolean)
+    @Query("UPDATE device SET lastConnectedMs = :ms WHERE id = :id") suspend fun setLastConnected(id: String, ms: Long)
+    @Query("UPDATE device SET lastSyncMs = :ms WHERE id = :id") suspend fun setLastSync(id: String, ms: Long)
+    @Query("UPDATE device SET protocolVersion = :version WHERE id = :id") suspend fun setProtocolVersion(id: String, version: String?)
+    @Query("SELECT * FROM device WHERE autoReconnect = 1 ORDER BY lastConnectedMs DESC") suspend fun autoReconnectDevices(): List<Device>
+}
+
+@Dao
+interface BatteryReadingDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insert(reading: BatteryReading)
+    @Query("SELECT * FROM battery_reading WHERE deviceId = :deviceId ORDER BY timestampMs DESC LIMIT :limit")
+    fun observeRecent(deviceId: String, limit: Int): Flow<List<BatteryReading>>
+    @Query("DELETE FROM battery_reading WHERE deviceId = :deviceId") suspend fun deleteFor(deviceId: String)
+    @Query("DELETE FROM battery_reading") suspend fun deleteAll()
+}
+
+@Dao
+abstract class ConnectionLogDao {
+    @Insert abstract suspend fun insertRaw(entry: ConnectionLogEntry)
+    @Query("DELETE FROM connection_log WHERE id NOT IN (SELECT id FROM connection_log ORDER BY id DESC LIMIT :keep)")
+    abstract suspend fun trimTo(keep: Int)
+    @Query("SELECT * FROM connection_log WHERE deviceId = :deviceId ORDER BY id DESC LIMIT :limit")
+    abstract fun observeRecent(deviceId: String, limit: Int): Flow<List<ConnectionLogEntry>>
+    @Query("SELECT COUNT(*) FROM connection_log") abstract suspend fun count(): Int
+    @Query("DELETE FROM connection_log WHERE deviceId = :deviceId") abstract suspend fun deleteFor(deviceId: String)
+    @Query("DELETE FROM connection_log") abstract suspend fun deleteAll()
+
+    /** Appends an entry and keeps only the newest [MAX_ROWS] rows. */
+    @Transaction
+    open suspend fun append(entry: ConnectionLogEntry) {
+        insertRaw(entry)
+        trimTo(MAX_ROWS)
+    }
+
+    companion object { const val MAX_ROWS = 500 }
+}
+
+@Dao
+interface SyncCheckpointDao {
+    @Query("SELECT cursorMs FROM sync_checkpoint WHERE deviceId = :deviceId AND dataType = :dataType")
+    suspend fun cursor(deviceId: String, dataType: String): Long?
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun put(checkpoint: SyncCheckpoint)
+    @Query("DELETE FROM sync_checkpoint WHERE deviceId = :deviceId") suspend fun deleteFor(deviceId: String)
+    @Query("DELETE FROM sync_checkpoint") suspend fun deleteAll()
+    @Query("SELECT * FROM sync_checkpoint WHERE deviceId = :deviceId") fun observeFor(deviceId: String): Flow<List<SyncCheckpoint>>
+}
+
+@Dao
+interface NotificationAppDao {
+    @Query("SELECT * FROM notification_app ORDER BY label COLLATE NOCASE") fun observeAll(): Flow<List<NotificationApp>>
+    @Query("SELECT * FROM notification_app WHERE packageName = :pkg") suspend fun get(pkg: String): NotificationApp?
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun put(app: NotificationApp)
+    @Query("UPDATE notification_app SET allowed = :allowed WHERE packageName = :pkg") suspend fun setAllowed(pkg: String, allowed: Boolean)
+    @Query("UPDATE notification_app SET lastSeenMs = :ms, label = :label WHERE packageName = :pkg") suspend fun touch(pkg: String, label: String, ms: Long)
+    @Query("DELETE FROM notification_app") suspend fun deleteAll()
 }
 
 @Dao
