@@ -5,7 +5,11 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import org.openband.companion.feature.devices.DevicesModule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -62,8 +66,24 @@ class AppContainer(private val context: Context) {
     val gattConnection = GattConnection(context)
     val bluetoothAvailability = BluetoothAvailability(context)
 
-    /** Name of the band while a connection is open, else null. */
+    /** Name of the band while a connection is open, else null. Fed by [DevicesModule.connectedName] (see [startDevices]). */
     val connectedDevice = MutableStateFlow<String?>(null)
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Device management + connection manager (Worker C). Created on first use. */
+    val devices: DevicesModule by lazy { DevicesModule.get(context) }
+
+    /**
+     * Called once from [OpenBandApp.onCreate]: mirrors the connection manager's connected-device name into
+     * [connectedDevice] and resumes auto-reconnect for the last device that has it enabled (no BOOT_COMPLETED receiver).
+     * Sync requests are collected here; band sync commands are disabled until the protocol is verified (CLAUDE.md).
+     */
+    fun startDevices() {
+        appScope.launch { devices.connectedName.collect { connectedDevice.value = it } }
+        appScope.launch { syncRequests.collect { /* no verified sync source yet: DisabledSyncSource */ } }
+        devices.resumeAutoReconnect()
+    }
 
     /** Opened lazily (Keystore + SQLCipher), only when data is exported or wiped. */
     val database: AppDatabase by lazy { SecureDatabase.get(context) }

@@ -48,6 +48,9 @@ import org.openband.companion.feature.settings.GoalsScreen
 import org.openband.companion.feature.settings.MeActions
 import org.openband.companion.feature.settings.MeScreen
 import org.openband.companion.feature.settings.NOTIFICATIONS_ROUTE
+import org.openband.companion.feature.notifications.NotificationsRoute
+import org.openband.companion.feature.devices.DevicesFlow
+import org.openband.companion.feature.devices.DevicesRoutes
 import org.openband.companion.feature.settings.PreferencesViewModel
 import org.openband.companion.feature.settings.ProfileEditScreen
 import org.openband.companion.feature.settings.ProfileViewModel
@@ -97,7 +100,7 @@ internal fun TabContent(
                     lastSyncText = status.lastSyncMs?.let(::formatTime) ?: stringResource(R.string.device_never),
                     statusText = stringResource(if (name != null) R.string.device_connected else R.string.device_not_connected),
                 ),
-                onFindDevice = {}, onSyncNow = { container.requestSync() }, onOpenSetting = { push("band:${it.name}") }, onAddDevice = { push("adddevice") }, modifier = modifier,
+                onFindDevice = {}, onSyncNow = { container.requestSync() }, onOpenSetting = { push("band:${it.name}") }, onAddDevice = { push(DevicesRoutes.DEVICES) }, modifier = modifier,
             )
         }
         Tab.Me -> {
@@ -152,11 +155,15 @@ internal fun RouteContent(
             val s = BandSetting.entries.firstOrNull { it.name == route.removePrefix("band:") } ?: BandSetting.NOTIFICATIONS
             ComingSoonScreen(s.title, s.icon, onBack = pop, modifier = modifier)
         }
-        route == NOTIFICATIONS_ROUTE -> ComingSoonScreen(stringResource(R.string.notifications_title), Icons.Rounded.Notifications, onBack = pop, modifier = modifier)
-        route == "adddevice" -> {
-            val vm: DevicesViewModel = viewModel(factory = DevicesViewModel.factory(container.scanner, container.gattConnection, container.connectedDevice))
-            DevicesScreen(vm, onPermissionResult = container::refreshBluetooth, modifier = modifier, onBack = pop)
+        route == NOTIFICATIONS_ROUTE -> {
+            val name by container.connectedDevice.collectAsStateWithLifecycle()
+            NotificationsRoute(
+                bandStatus = name?.let { stringResource(R.string.band_status_connected, it) } ?: stringResource(R.string.band_status_not_connected),
+                onBack = pop, modifier = modifier,
+            )
         }
+        route == DevicesRoutes.DEVICES -> DevicesFlow(onPermissionResult = container::refreshBluetooth, onExit = pop, modifier = modifier, connectedDevice = container.connectedDevice)
+        route == "adddevice" -> DevicesFlow(onPermissionResult = container::refreshBluetooth, onExit = pop, modifier = modifier, startAtAdd = true, connectedDevice = container.connectedDevice)
         route == "privacy" -> {
             val ui by container.privacyCentre.collectAsStateWithLifecycle(null)
             val context = LocalContext.current

@@ -65,6 +65,7 @@ dependencies {
     implementation(project(":core:database"))
     implementation(project(":feature:dashboard"))
     implementation(project(":feature:devices"))
+    implementation(project(":feature:notifications"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:backup"))
     implementation(project(":feature:health"))

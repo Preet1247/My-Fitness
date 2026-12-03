@@ -10,4 +10,6 @@
     <string name="device_not_connected">Not connected</string>
     <string name="device_never">Never</string>
     <string name="notifications_title">Notifications</string>
+    <string name="band_status_connected">Connected to %1$s</string>
+    <string name="band_status_not_connected">No band connected</string>
 </resources>
