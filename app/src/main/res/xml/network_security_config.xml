@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cleartext (http) is forbidden for every host, in every flavor. Only system CAs are trusted (no user-installed CAs).
+  Limitation: the optional "local network" mode can therefore only reach https endpoints on the LAN. A per-host
+  domain-config exception (cleartext permitted for that host only) must be added explicitly (and documented) when a
+  feature needs plain-http to a specific device. The offline flavor has no INTERNET permission at all.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

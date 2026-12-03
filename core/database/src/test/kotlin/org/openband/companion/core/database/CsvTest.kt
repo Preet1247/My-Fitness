@@ -22,6 +22,22 @@ class CsvTest {
         )
     }
 
+    @Test fun textCellsThatLookLikeFormulasAreNeutralised() {
+        assertEquals("'=1+1", Csv.guardText("=1+1"))
+        assertEquals("'+cmd", Csv.guardText("+cmd"))
+        assertEquals("'-2+3", Csv.guardText("-2+3"))
+        assertEquals("'@SUM(A1)", Csv.guardText("@SUM(A1)"))
+        assertEquals("'\tx", Csv.guardText("\tx"))
+        assertEquals("plain=text", Csv.guardText("plain=text"))
+        assertEquals("", Csv.guardText(""))
+        val csv = Csv.table(
+            Device.serializer(),
+            listOf(Device(id = "d1", name = "=HYPERLINK(\"http://x\",\"y\")", address = "XX", model = null, addedAtMs = -5)),
+        )
+        val row = csv.split("\r\n")[1]
+        assertEquals("d1,\"'=HYPERLINK(\"\"http://x\"\",\"\"y\"\")\",XX,,-5,,,,,,,", row)
+    }
+
     @Test fun emptyTableStillHasHeader() {
         assertEquals("key,value\r\n", Csv.table(AppSetting.serializer(), emptyList()))
     }

@@ -69,8 +69,8 @@ object NetworkPolicy {
  *
  * @param modeProvider current user-selected mode, read per request.
  * @param allowedFeatures feature tags that may use the network when the mode is not OFFLINE.
- * Note: cleartext (http) to LAN hosts additionally needs a network-security-config on API 28+;
- * not added yet because no feature uses LOCAL_NETWORK.
+ * Note: the app ships a network-security-config that forbids cleartext (http) everywhere, so LOCAL_NETWORK mode
+ * works for https only until an explicit per-host exception is added (docs/SECURITY_AUDIT.md SEC-07).
  */
 class HttpUrlConnectionGateway(
     private val modeProvider: suspend () -> NetworkMode,
@@ -78,6 +78,7 @@ class HttpUrlConnectionGateway(
     private val log: PrivacyLog,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val timeoutMs: Int = 15_000,
+    private val maxResponseBytes: Int = MAX_RESPONSE_BYTES,
 ) : NetworkGateway {
 
     override suspend fun execute(request: NetworkRequest): NetworkResult {
@@ -99,16 +100,36 @@ class HttpUrlConnectionGateway(
                     request.body?.let { b -> conn.doOutput = true; conn.outputStream.use { it.write(b) } }
                     val status = conn.responseCode
                     val stream = if (status >= 400) conn.errorStream else conn.inputStream
-                    val bytes = stream?.use { it.readBytes() } ?: ByteArray(0)
+                    val bytes = stream?.use { readBounded(it) } ?: ByteArray(0)
                     log.record(PrivacyEventKind.NETWORK, request.feature, host, allowed = true, detail = "HTTP $status")
                     NetworkResult.Success(status, bytes)
                 } finally {
                     conn.disconnect()
                 }
+            } catch (e: ResponseTooLarge) {
+                log.record(PrivacyEventKind.NETWORK, request.feature, host, allowed = true, detail = "failed: response too large")
+                NetworkResult.Failure("ResponseTooLarge")
             } catch (e: java.io.IOException) {
                 log.record(PrivacyEventKind.NETWORK, request.feature, host, allowed = true, detail = "failed: ${e.javaClass.simpleName}")
                 NetworkResult.Failure(e.javaClass.simpleName)
             }
         }
     }
+
+    private class ResponseTooLarge : java.io.IOException("response too large")
+
+    /** Never buffers more than [maxResponseBytes]: a hostile or broken server cannot exhaust memory. */
+    private fun readBounded(input: java.io.InputStream): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(8 * 1024)
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) break
+            if (out.size() + n > maxResponseBytes) throw ResponseTooLarge()
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
+    }
+
+    companion object { const val MAX_RESPONSE_BYTES = 8 * 1024 * 1024 }
 }
