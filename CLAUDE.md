@@ -16,3 +16,9 @@ Every finding is tagged VERIFIED / OBSERVED / INFERRED / UNKNOWN / BLOCKED and c
 - `docs/REA/` — raw and summarised REA evidence. Large outputs go to files, not chat.
 - `docs/REA/FEATURE_INVESTIGATION/` — one report per feature.
 - `PROJECT_STATUS.md` — updated after every milestone.
+- `release/` — shipped APKs (force-added; `*.apk` is gitignored), `SHA256SUMS.txt`, build report `README.md`.
+- Quality docs: `docs/{TEST_RESULTS,SECURITY_AUDIT,PRIVACY_VERIFICATION,PERFORMANCE_REPORT,RELEASE_NOTES,ROADMAP,KNOWN_LIMITATIONS}.md`.
+
+## Build
+`ANDROID_HOME=/opt/android-sdk ./gradlew --offline test assembleOfflineDebug` must pass before any merge. Never add a
+release signing key to the repo; the user owns it. Report only measured performance numbers.

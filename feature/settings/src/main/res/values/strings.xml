@@ -126,6 +126,7 @@
     <string name="data_network_note">No feature uses the network yet; every request is refused and logged.</string>
     <string name="data_your_data">Your data</string>
     <string name="data_your_data_body">Everything is stored encrypted on this phone. Exports go only where you save them.</string>
+    <string name="data_export_plain_warning">JSON and CSV exports are not encrypted. Anyone who can open the file can read your health data. For a protected copy, use Backup.</string>
     <string name="data_export_json">Export JSON</string>
     <string name="data_export_csv">Export CSV (zip)</string>
     <string name="data_delete_all">Delete all data</string>

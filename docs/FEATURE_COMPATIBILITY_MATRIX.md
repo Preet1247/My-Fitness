@@ -41,3 +41,17 @@ Static analysis only; nothing is reproduced yet. Status values: "Requires furthe
 | Google Fit | Xiaomi cloud OAuth relay | Requires original cloud service | `GoogleFitBindRequestParamModel`, `/googlefit` | |
 | Alexa | Amazon cloud | Requires original cloud service | AVS libs, `AmazonApiService` | Optional |
 | NFC / transit cards | Mi Pay / TSM clouds | Not currently reproducible | type 5, `trans_card_info` | Secure-element; out of scope |
+
+## OpenBand app status at 0.4.0 (2026-12-03)
+What the replacement app itself does today, independent of the band protocol work above.
+
+| Area | App status | Band data |
+|---|---|---|
+| Health dashboard, detail charts (steps, distance, calories, HR, SpO2, stress, sleep) | Implemented, interactive, all ranges | None yet: demo data or "no data" |
+| Analytics: records, goals/streaks, calendar, search | Implemented | Uses stored data only |
+| Workouts: history, filters, statistics, CSV/JSON export | Implemented; GPX/TCX hidden until routes exist | Sport/route formats UNKNOWN |
+| Device: scan, connect, saved profiles, auto-reconnect, diagnostics | Implemented (not hardware-tested) | Auth/sync disabled until verified |
+| Notifications: allow list, quiet hours, keywords | Settings implemented | Forwarding BLOCKED (payload UNKNOWN) |
+| Backup/restore (encrypted `.obk`), JSON/CSV export, delete all | Implemented | — |
+| Privacy centre, offline-only flavour, network gateway | Implemented | — |
+| Pairing, time sync, alarms, weather, watch faces, firmware | Not implemented | Requires capture / write gating |

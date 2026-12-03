@@ -78,6 +78,7 @@ fun SettingsScreen(viewModel: SettingsViewModel, onOpenBackup: () -> Unit = {}, 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.data_your_data), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.data_your_data_body), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(R.string.data_export_plain_warning), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 OutlinedButton(onClick = { jsonLauncher.launch("openband-export.json") }) { Text(stringResource(R.string.data_export_json)) }
                 OutlinedButton(onClick = { csvLauncher.launch("openband-export-csv.zip") }) { Text(stringResource(R.string.data_export_csv)) }
                 Button(

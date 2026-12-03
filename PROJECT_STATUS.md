@@ -108,3 +108,16 @@ Shared brief: `docs/REA/WORKER_BRIEF.md`. | Feature tracing | Sonnet | Phase 2 p
 - Perf (JVM, 1.05M minute samples per metric, 2 years): aggregation 7/30/90 days / 2 years = 0.5/0.3/0.7/3.9 ms (steps), shaping 5-9 ms, LTTB 1.05M to 1000 points 7.8 ms, regroup 70k buckets 2.7 ms. All far below the 200 ms target (VERIFIED: `feature/health/build/reports/perf.txt`).
 - Tests: health 38, analytics 26, designsystem chart math 14, all pass; `test assembleOfflineDebug` passes. Screenshots in `docs/screenshots/charts/{light,dark}`.
 - Open: sample tables lack a `timestampMs`-only index (schema change, Worker C/PM); band sleep-stage and sport numbering still UNKNOWN; no per-sample pace/GPS, so splits are not shown; goals come from `UserProfile` (TODO for a preference interface); old BarChart/LineChart not yet removed.
+
+## Milestone 0.4.0 — major development upgrade (2026-12-03)
+- Merged: Worker A (shell, adaptive layout, theme, dashboard customisation, privacy centre), Worker C (BLE connection
+  manager, backoff/timeouts, sync queue, devices, diagnostics, notifications settings, DB v3), Worker D (interactive
+  charts, ranges, analytics, workouts, exports), Worker E (security audit + fixes). PM: wiring, analytics entry points
+  (Me → Insights, Workout → History), DB v4 time indices (query up to 39x faster, measured), tooltip and heart-rate
+  headline fixes, plain-export warning (SEC-12), version 0.4.0 (code 4).
+- 361 tests / 0 failures. Offline APK still has no INTERNET.
+- Deliverable: `release/OpenBand-0.4.0-offline-debug.apk` (debug-signed; no release key exists, none invented),
+  `release/README.md` (build report, SHA-256, install), docs: SECURITY_AUDIT, PRIVACY_VERIFICATION, PERFORMANCE_REPORT,
+  RELEASE_NOTES, ROADMAP, KNOWN_LIMITATIONS, TEST_RESULTS.
+- Not verified: real device install/run (no device/KVM), anything involving the band.
+- Next: user tests the APK; HCI snoop capture to unblock band sync (ROADMAP.md).
