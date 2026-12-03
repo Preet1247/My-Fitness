@@ -1,14 +1,13 @@
 package org.openband.companion.feature.health
 
-import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import org.openband.companion.core.database.AppDatabase
-import org.openband.companion.core.database.Bucket
 import org.openband.companion.core.database.DemoDataSet
 import org.openband.companion.core.database.DemoDataStore
 import org.openband.companion.core.database.ProfileRepository
@@ -24,16 +23,15 @@ private const val HOUR_MS = 3_600_000L
 
 private fun needsDailyOnly(metric: Metric, period: Period) = period == Period.YEAR || (metric == Metric.STEPS && period != Period.DAY)
 
-private fun zoneOffsetMs(zone: ZoneId, atMs: Long): Long = zone.rules.getOffset(Instant.ofEpochMilli(atMs)).totalSeconds * 1000L
-
-private fun Bucket.toDayAgg() = DayAgg(LocalDate.ofEpochDay(bucket), total, lo, hi, mean, cnt)
+private fun flagsOf(source: DataSource): List<Boolean> = when (source) { DataSource.ALL -> listOf(false, true); DataSource.REAL -> listOf(false); DataSource.DEMO -> listOf(true) }
 
 private fun nightOf(session: SleepSession, segs: List<SleepSegment>) = SleepNight(
     session.startMs, session.endMs,
     segs.map { SleepSegmentRow(it.startMs, it.endMs, SleepStage.of(it.stage)) },
+    session.isDemo,
 )
 
-private fun Workout.toRow() = WorkoutRow(id, SportType.of(type), startMs, endMs, caloriesKcal, distanceMeters)
+private fun Workout.toRow(avgHr: Int? = null) = WorkoutRow(id, SportType.of(type), startMs, endMs, caloriesKcal, distanceMeters, avgHr, isDemo)
 
 /** Room-backed repository: every query is a Flow so screens update when data changes. */
 class RoomHealthRepository(private val db: AppDatabase) : HealthRepository {
@@ -44,16 +42,7 @@ class RoomHealthRepository(private val db: AppDatabase) : HealthRepository {
     override fun metric(metric: Metric, range: DateRange, period: Period, zone: ZoneId): Flow<MetricInput> {
         val from = range.startMs(zone)
         val to = range.endMs(zone)
-        val offset = zoneOffsetMs(zone, from)
-        if (needsDailyOnly(metric, period)) {
-            val buckets = when (metric) {
-                Metric.STEPS -> db.stepDao().observeBuckets(from, to, offset, DAY_MS)
-                Metric.HEART_RATE -> db.heartRateDao().observeBuckets(from, to, offset, DAY_MS)
-                Metric.SPO2 -> db.spo2Dao().observeBuckets(from, to, offset, DAY_MS)
-                else -> db.stressDao().observeBuckets(from, to, offset, DAY_MS)
-            }
-            return buckets.map { b -> MetricInput(emptyList(), b.map { it.toDayAgg() }) }
-        }
+        if (needsDailyOnly(metric, period)) return daily(metric, range, zone).map { MetricInput(emptyList(), it) }
         return when (metric) {
             Metric.STEPS -> db.stepDao().observeBetween(from, to).map { l -> MetricInput(l.map { TimedValue(it.timestampMs, it.steps) }, emptyList()) }
             Metric.HEART_RATE -> db.heartRateDao().observeBetween(from, to).map { l -> MetricInput(l.map { TimedValue(it.timestampMs, it.bpm) }, emptyList()) }
@@ -61,6 +50,50 @@ class RoomHealthRepository(private val db: AppDatabase) : HealthRepository {
             else -> db.stressDao().observeBetween(from, to).map { l -> MetricInput(l.map { TimedValue(it.timestampMs, it.level) }, emptyList()) }
         }
     }
+
+    override fun daily(metric: Metric, range: DateRange, zone: ZoneId, source: DataSource): Flow<List<DayAgg>> {
+        val from = range.startMs(zone)
+        val to = range.endMs(zone)
+        val f = flagsOf(source)
+        // UTC quarter-hour buckets from SQL, regrouped into local days with java.time (DST-correct), off the main thread.
+        val buckets = when (metric) {
+            Metric.STEPS, Metric.DISTANCE, Metric.CALORIES -> db.stepDao().observeBucketsBySource(from, to, 0, QUARTER_HOUR_MS, f)
+            Metric.HEART_RATE -> db.heartRateDao().observeBucketsBySource(from, to, 0, QUARTER_HOUR_MS, f)
+            Metric.SPO2 -> db.spo2Dao().observeBucketsBySource(from, to, 0, QUARTER_HOUR_MS, f)
+            Metric.STRESS -> db.stressDao().observeBucketsBySource(from, to, 0, QUARTER_HOUR_MS, f)
+            Metric.SLEEP -> return flowOf(emptyList())
+        }
+        return buckets.map { Aggregation.regroupBuckets(it, QUARTER_HOUR_MS, zone) }.flowOn(Dispatchers.Default)
+    }
+
+    override fun stepsByHour(range: DateRange, zone: ZoneId): Flow<HourlyProfile> =
+        db.stepDao().observeBucketsBySource(range.startMs(zone), range.endMs(zone), 0, QUARTER_HOUR_MS, flagsOf(DataSource.ALL))
+            .map { Aggregation.hourlyProfile(it, QUARTER_HOUR_MS, zone) }.flowOn(Dispatchers.Default)
+
+    override fun restingHrDaily(range: DateRange, zone: ZoneId, source: DataSource): Flow<List<DayValue>> =
+        db.heartRateDao().observeBetween(range.startMs(zone), range.endMs(zone))
+            .map { l -> Aggregation.restingPerDay(l.filter { source == DataSource.ALL || (source == DataSource.DEMO) == it.isDemo }.map { TimedValue(it.timestampMs, it.bpm) }, zone) }
+            .flowOn(Dispatchers.Default)
+
+    override fun workoutsWithHr(): Flow<List<WorkoutRow>> = db.workoutDao().observeAll().map { l ->
+        l.map { w ->
+            val hr = db.heartRateDao().between(w.startMs, w.endMs)
+            w.toRow(hr.takeIf { it.isNotEmpty() }?.let { h -> h.sumOf { it.bpm.toLong() }.toDouble() / h.size }?.let { Math.round(it).toInt() })
+        }
+    }.flowOn(Dispatchers.Default)
+
+    override fun sleepNightsFiltered(range: DateRange, zone: ZoneId, source: DataSource): Flow<List<SleepNight>> =
+        sleepNights(range, zone).map { l -> l.filter { source == DataSource.ALL || (source == DataSource.DEMO) == it.demo } }
+
+    override fun hasData(metric: Metric): Flow<Boolean> = when (metric) {
+        Metric.STEPS, Metric.DISTANCE, Metric.CALORIES -> db.stepDao().observeHasAny()
+        Metric.HEART_RATE -> db.heartRateDao().observeHasAny()
+        Metric.SPO2 -> db.spo2Dao().observeHasAny()
+        Metric.STRESS -> db.stressDao().observeHasAny()
+        Metric.SLEEP -> db.sleepDao().observeHasAny()
+    }
+
+    override fun hasWorkouts(): Flow<Boolean> = db.workoutDao().observeHasAny()
 
     override fun sleepNights(range: DateRange, zone: ZoneId): Flow<List<SleepNight>> {
         val from = range.startMs(zone)
@@ -84,10 +117,12 @@ class RoomHealthRepository(private val db: AppDatabase) : HealthRepository {
 class InMemoryHealthRepository(
     private val set: DemoDataSet,
     profile: UserProfile = UserProfile(heightCm = 175, weightKg = 72, age = 34),
-    demo: Boolean = true,
+    private val demo: Boolean = true,
 ) : HealthRepository {
+    private val isDemo get() = demo
+    private fun Workout.toRow(isDemoSet: Boolean) = WorkoutRow(id, SportType.of(type), startMs, endMs, caloriesKcal, distanceMeters, null, isDemoSet)
     override val profile: Flow<UserProfile> = flowOf(profile)
-    override val hasDemoData: Flow<Boolean> = flowOf(demo)
+    override val hasDemoData: Flow<Boolean> = flowOf(isDemo)
 
     private fun samplesOf(metric: Metric): List<TimedValue> = when (metric) {
         Metric.STEPS -> set.steps.map { TimedValue(it.timestampMs, it.steps) }
@@ -112,9 +147,42 @@ class InMemoryHealthRepository(
         )
     }
 
-    private val workoutRows = set.workouts.sortedByDescending { it.startMs }.mapIndexed { i, w -> w.copy(id = (i + 1).toLong()).toRow() }
+    private val workoutRows = set.workouts.sortedByDescending { it.startMs }.mapIndexed { i, w -> w.copy(id = (i + 1).toLong()).toRow(isDemoSet = demo) }
+    private fun hrOf(startMs: Long, endMs: Long) = set.heartRate.filter { it.timestampMs in startMs..endMs }.map { it.bpm }
     override fun workouts(): Flow<List<WorkoutRow>> = flowOf(workoutRows)
     override fun workout(id: Long): Flow<WorkoutRow?> = flowOf(workoutRows.firstOrNull { it.id == id })
+    override fun daily(metric: Metric, range: DateRange, zone: ZoneId, source: DataSource): Flow<List<DayAgg>> {
+        if (metric == Metric.SLEEP || !sourceOk(source)) return flowOf(emptyList())
+        val from = range.startMs(zone); val to = range.endMs(zone)
+        return flowOf(Aggregation.dailyFromSamples(samplesOf(metric).filter { it.ms in from until to }, zone))
+    }
+
+    private fun sourceOk(source: DataSource) = source == DataSource.ALL || (source == DataSource.DEMO) == isDemo
+
+    override fun stepsByHour(range: DateRange, zone: ZoneId): Flow<HourlyProfile> {
+        val from = range.startMs(zone); val to = range.endMs(zone)
+        return flowOf(Aggregation.hourlyProfileFromSamples(samplesOf(Metric.STEPS).filter { it.ms in from until to }, zone))
+    }
+
+    override fun restingHrDaily(range: DateRange, zone: ZoneId, source: DataSource): Flow<List<DayValue>> {
+        if (!sourceOk(source)) return flowOf(emptyList())
+        val from = range.startMs(zone); val to = range.endMs(zone)
+        return flowOf(Aggregation.restingPerDay(samplesOf(Metric.HEART_RATE).filter { it.ms in from until to }, zone))
+    }
+
+    override fun workoutsWithHr(): Flow<List<WorkoutRow>> = flowOf(
+        workoutRows.map { w -> val hr = hrOf(w.startMs, w.endMs); WorkoutRow(w.id, w.type, w.startMs, w.endMs, w.kcal, w.distanceMeters, hr.takeIf { it.isNotEmpty() }?.average()?.let { Math.round(it).toInt() }, w.demo) },
+    )
+
+    override fun sleepNightsFiltered(range: DateRange, zone: ZoneId, source: DataSource): Flow<List<SleepNight>> =
+        sleepNights(range, zone).map { l -> if (sourceOk(source)) l else emptyList() }
+
+    override fun hasData(metric: Metric): Flow<Boolean> = flowOf(
+        when (metric) { Metric.SLEEP -> set.sleep.isNotEmpty(); else -> samplesOf(if (metric == Metric.DISTANCE || metric == Metric.CALORIES) Metric.STEPS else metric).isNotEmpty() },
+    )
+
+    override fun hasWorkouts(): Flow<Boolean> = flowOf(workoutRows.isNotEmpty())
+
     override fun heartRateBetween(startMs: Long, endMs: Long): Flow<List<TimedValue>> =
         flowOf(set.heartRate.filter { it.timestampMs in startMs..endMs }.sortedBy { it.timestampMs }.map { TimedValue(it.timestampMs, it.bpm) })
 }

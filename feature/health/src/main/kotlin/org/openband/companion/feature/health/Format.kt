@@ -81,5 +81,11 @@ fun rangeLabel(sel: PeriodSelection, today: LocalDate, locale: Locale): String {
         }
         Period.MONTH -> r.start.format(DateTimeFormatter.ofPattern("MMMM yyyy", locale))
         Period.YEAR -> r.start.year.toString()
+        Period.RANGE -> {
+            val last = r.endExclusive.minusDays(1)
+            val f = DateTimeFormatter.ofPattern(if (r.start.year == last.year && last.year == today.year) "d MMM" else "d MMM yyyy", locale)
+            val span = if (r.start == last) r.start.format(f) else "${r.start.format(f)} \u2013 ${last.format(f)}"
+            if (sel.custom == null && last == today) "Last ${r.dayCount} days, $span" else span
+        }
     }
 }

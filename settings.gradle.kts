@@ -30,4 +30,5 @@ include(
     ":feature:settings",
     ":feature:backup",
     ":feature:health",
+    ":feature:analytics",
 )

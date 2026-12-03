@@ -101,7 +101,7 @@ fun InteractiveBarChart(
     val bottomG = (if (state.zoomable) 34f else 26f) * density
     val topG = 8f * density
     val vpNow = state.vp
-    val caption = if (state.zoomable) {
+    val caption = if (state.isZoomed) {
         val f = floor(vpNow.start).toInt().coerceIn(0, n - 1)
         val l = (ceil(vpNow.end).toInt() - 1).coerceIn(0, n - 1)
         "${bars[f].tooltipTitle} – ${bars[l].tooltipTitle}  ·  pinch to zoom, drag to scroll"
@@ -219,7 +219,7 @@ fun InteractiveBarChart(
                             }
                         }
                         // scroll indicator = visible window
-                        if (state.zoomable) {
+                        if (state.isZoomed) {
                             val ty = size.height - 5f * density
                             drawRoundRect(style.track, Offset(0f, ty), Size(plotR, 3f * density), CornerRadius(2f * density))
                             val x0 = vp.start / state.total * plotR

@@ -134,7 +134,8 @@ fun InteractiveLineChart(
     defaultVisibleSpan: Float? = null,
     /** Day-boundary snapping unit in x units (0 = free, e.g. intraday minutes). */
     snapUnit: Float = 0f,
-    minSpan: Float = 1f,
+    /** Smallest zoom span in x units; 0 = one eighth of the whole range. */
+    minSpan: Float = 0f,
     summary: String? = null,
     valueHeader: String = "Value",
     initialStats: Boolean = false,
@@ -148,7 +149,7 @@ fun InteractiveLineChart(
     val density = LocalDensity.current.density
     val total = max(xMax - xMin, 1e-3f)
     val state = remember(points, xMin, xMax, defaultVisibleSpan) {
-        ChartViewportState(total, min(minSpan, total), snapUnit, Viewport.latest(total, defaultVisibleSpan ?: total))
+        ChartViewportState(total, if (minSpan <= 0f) total / 8f else min(minSpan, total), snapUnit, Viewport.latest(total, defaultVisibleSpan ?: total))
     }
     val xs = remember(points) { FloatArray(points.size) { points[it].x } }
     val ys = remember(points) { FloatArray(points.size) { points[it].y } }
@@ -174,7 +175,7 @@ fun InteractiveLineChart(
     val rightG = 36f * density
     val bottomG = (if (state.zoomable) 34f else 26f) * density
     val topG = 8f * density
-    val caption = if (state.zoomable) {
+    val caption = if (state.isZoomed) {
         val v = state.vp
         "${tooltip(points[nearest(xs, xMin + v.start)]).first} – ${tooltip(points[nearest(xs, xMin + v.end)]).first}  ·  pinch to zoom, drag to scroll"
     } else null
@@ -267,7 +268,7 @@ fun InteractiveLineChart(
                                 drawText(r, topLeft = Offset(6f * density, y - r.size.height - 2f * density), color = style.tooltipValue.color)
                             }
                         }
-                        if (state.zoomable) {
+                        if (state.isZoomed) {
                             val ty = size.height - 5f * density
                             drawRoundRect(style.track, Offset(0f, ty), Size(plotR, 3f * density), CornerRadius(2f * density))
                             drawRoundRect(color.copy(alpha = 0.7f), Offset(vp.start / state.total * plotR, ty), Size(max(vp.span / state.total * plotR, 6f * density), 3f * density), CornerRadius(2f * density))

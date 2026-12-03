@@ -8,6 +8,7 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.SelfImprovement
+import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -48,6 +49,7 @@ fun ColorRole.color(): Color {
 
 fun Metric.role(): ColorRole = when (this) {
     Metric.STEPS -> ColorRole.STEPS
+    Metric.DISTANCE -> ColorRole.ACTIVE
     Metric.CALORIES -> ColorRole.CALORIES
     Metric.HEART_RATE -> ColorRole.HEART
     Metric.SLEEP -> ColorRole.SLEEP
@@ -57,6 +59,7 @@ fun Metric.role(): ColorRole = when (this) {
 
 fun Metric.icon(): ImageVector = when (this) {
     Metric.STEPS -> Icons.AutoMirrored.Rounded.DirectionsWalk
+    Metric.DISTANCE -> Icons.Rounded.Straighten
     Metric.CALORIES -> Icons.Rounded.LocalFireDepartment
     Metric.HEART_RATE -> Icons.Rounded.FavoriteBorder
     Metric.SLEEP -> Icons.Rounded.Bedtime
