@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+      Declared so it CAN be requested; it is requested at runtime only when the user switches on
+      "Incoming call alerts" (see NotificationsRoute). Used to learn that a call is ringing, never to read numbers or contacts.
+    -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+
+    <!-- Package visibility for launcher apps (labels in the per-app list) instead of QUERY_ALL_PACKAGES. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
+    <application>
+        <!--
+          exported=true is REQUIRED for notification listeners: the system binds to it, protected by
+          BIND_NOTIFICATION_LISTENER_SERVICE which only the system holds. The user must enable it in system settings.
+        -->
+        <service
+            android:name=".OpenBandNotificationListener"
+            android:exported="true"
+            android:label="OpenBand"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
