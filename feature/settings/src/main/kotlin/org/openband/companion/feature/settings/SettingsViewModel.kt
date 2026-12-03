@@ -16,6 +16,9 @@ import org.openband.companion.core.privacy.NetworkModeRepository
 
 enum class ExportKind { JSON, CSV_ZIP }
 
+/** Outcome of an export or delete; the screen maps it to a string resource. */
+enum class DataMessage { EXPORT_OK, EXPORT_FAILED, DELETE_OK, DELETE_FAILED }
+
 class SettingsViewModel(
     private val modeRepository: NetworkModeRepository,
     private val vault: () -> DataVault,
@@ -26,8 +29,8 @@ class SettingsViewModel(
     val networkMode: StateFlow<NetworkMode> = modeRepository.mode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NetworkMode.OFFLINE)
 
-    private val _message = MutableStateFlow<String?>(null)
-    val message: StateFlow<String?> = _message
+    private val _message = MutableStateFlow<DataMessage?>(null)
+    val message: StateFlow<DataMessage?> = _message
 
     fun setMode(mode: NetworkMode) {
         if (!networkSelectable) return
@@ -39,9 +42,9 @@ class SettingsViewModel(
             _message.value = try {
                 val out = open() ?: error("cannot open file")
                 out.use { if (kind == ExportKind.JSON) vault().exportJson(it) else vault().exportCsvZip(it) }
-                "Export written"
+                DataMessage.EXPORT_OK
             } catch (e: Exception) {
-                "Export failed: ${e.javaClass.simpleName}"
+                DataMessage.EXPORT_FAILED
             }
         }
     }
@@ -50,9 +53,9 @@ class SettingsViewModel(
         viewModelScope.launch {
             _message.value = try {
                 vault().wipeAll()
-                "All data deleted"
+                DataMessage.DELETE_OK
             } catch (e: Exception) {
-                "Delete failed: ${e.javaClass.simpleName}"
+                DataMessage.DELETE_FAILED
             }
         }
     }

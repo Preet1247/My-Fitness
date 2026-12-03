@@ -9,7 +9,7 @@ android {
 
 dependencies {
     api(libs.kotlinx.coroutines.core)
-    implementation(libs.androidx.datastore.preferences)
+    api(libs.androidx.datastore.preferences)
 
     testImplementation(libs.junit4)
     testImplementation(libs.kotlinx.coroutines.test)

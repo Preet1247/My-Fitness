@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Header -->
+    <string name="dash_greeting_night">Good night</string>
+    <string name="dash_greeting_morning">Good morning</string>
+    <string name="dash_greeting_afternoon">Good afternoon</string>
+    <string name="dash_greeting_evening">Good evening</string>
+    <string name="dash_greeting_named">%1$s, %2$s</string>
+    <string name="dash_loading">Loading</string>
+    <string name="dash_demo_banner">Demo data is shown. It is synthetic and flagged in the database.</string>
+    <string name="dash_empty_title">No health data yet</string>
+    <string name="dash_empty_body">Connect and sync a band to see your day here. To explore the app first, open Me → Developer → Load demo data.</string>
+
+    <!-- Edit mode -->
+    <string name="dash_edit">Edit dashboard</string>
+    <string name="dash_edit_title">Edit dashboard</string>
+    <string name="dash_edit_hint">Use the arrows to reorder cards and the switches to show or hide them. Changes are saved on this phone.</string>
+    <string name="dash_done">Done</string>
+    <string name="dash_reset">Reset to default</string>
+    <string name="dash_move_up">Move %1$s up</string>
+    <string name="dash_move_down">Move %1$s down</string>
+    <string name="dash_toggle_card">Show %1$s on the dashboard</string>
+    <string name="dash_state_shown">Shown</string>
+    <string name="dash_state_hidden">Hidden</string>
+    <string name="dash_all_hidden_title">All cards are hidden</string>
+    <string name="dash_all_hidden_body">Tap the edit button to show cards again, or reset the dashboard to its default.</string>
+
+    <!-- Card names -->
+    <string name="dash_card_device">Band</string>
+    <string name="dash_card_activity">Daily activity</string>
+    <string name="dash_card_hr">Heart rate</string>
+    <string name="dash_card_resting_hr">Resting heart rate</string>
+    <string name="dash_card_sleep">Sleep</string>
+    <string name="dash_card_spo2">Blood oxygen</string>
+    <string name="dash_card_stress">Stress</string>
+    <string name="dash_card_workouts">Workouts</string>
+
+    <!-- Device overview -->
+    <string name="dash_device_connected">Connected</string>
+    <string name="dash_device_not_connected">Not connected</string>
+    <string name="dash_device_unknown">Unknown</string>
+    <string name="dash_device_no_band">No band paired</string>
+    <string name="dash_device_no_band_hint">Add a band in the Device tab to sync your data.</string>
+    <string name="dash_device_model">Model</string>
+    <string name="dash_device_battery">Battery</string>
+    <string name="dash_device_battery_value">%1$d%%</string>
+    <string name="dash_device_last_sync">Last sync</string>
+    <string name="dash_device_never">Never</string>
+    <string name="dash_device_firmware">Firmware</string>
+    <string name="dash_device_sync_now">Sync now</string>
+    <string name="dash_device_illustration">Illustration of a fitness band</string>
+    <string name="dash_device_open">Open band details</string>
+
+    <!-- Pull to refresh -->
+    <string name="dash_refresh_no_band">No band is connected, so there is nothing to sync. Connect a band in the Device tab first.</string>
+    <string name="dash_refresh_requested">Sync requested. New data appears here once the band has sent it.</string>
+
+    <!-- Daily activity -->
+    <string name="dash_steps">Steps</string>
+    <string name="dash_distance">Distance</string>
+    <string name="dash_calories">Calories</string>
+    <string name="dash_active">Active minutes</string>
+    <string name="dash_estimated">Estimated</string>
+    <string name="dash_calories_estimated">Calories · estimated</string>
+    <string name="dash_distance_estimated">Distance · estimated</string>
+    <string name="dash_active_estimated">Active minutes · estimated</string>
+    <string name="dash_goal_of">of %1$s</string>
+    <string name="dash_goal_of_kcal">of %1$s kcal</string>
+    <string name="dash_goal_of_min">of %1$s min</string>
+    <string name="dash_value_kcal">%1$s kcal</string>
+    <string name="dash_value_min">%1$s min</string>
+    <string name="dash_value_distance">%1$s %2$s</string>
+    <string name="dash_no_data_short">No data</string>
+    <string name="dash_no_steps">No steps recorded today</string>
+    <string name="dash_activity_note">Distance, calories and active minutes are estimates calculated from your steps and profile.</string>
+    <string name="dash_ring_description">%1$s: %2$s %3$s</string>
+    <string name="dash_ring_no_data">%1$s: no data</string>
+    <string name="dash_steps_unit">steps</string>
+
+    <!-- Metric tiles -->
+    <string name="dash_unit_bpm">bpm</string>
+    <string name="dash_hr_none">No heart rate readings today</string>
+    <string name="dash_hr_latest">Latest · %1$s</string>
+    <string name="dash_resting_estimated">Estimated from today’s lowest readings</string>
+    <string name="dash_resting_none">Needs at least 3 heart rate readings today</string>
+    <string name="dash_sleep_none">No sleep recorded in the last 7 days</string>
+    <string name="dash_sleep_score">Score %1$d · %2$s</string>
+    <string name="dash_score_good">Good</string>
+    <string name="dash_score_fair">Fair</string>
+    <string name="dash_score_low">Low</string>
+    <string name="dash_duration_hm">%1$dh %2$dm</string>
+    <string name="dash_duration_h">%1$dh</string>
+    <string name="dash_duration_m">%1$dm</string>
+    <string name="dash_spo2_none">No readings in the last 7 days</string>
+    <string name="dash_spo2_latest">Latest · %1$s</string>
+    <string name="dash_unit_percent" formatted="false">%</string>
+    <string name="dash_stress_none">No stress readings today</string>
+    <string name="dash_stress_relaxed">Relaxed</string>
+    <string name="dash_stress_normal">Normal</string>
+    <string name="dash_stress_medium">Medium</string>
+    <string name="dash_stress_high">High</string>
+    <plurals name="dash_workouts_this_week">
+        <item quantity="one">%d workout this week</item>
+        <item quantity="other">%d workouts this week</item>
+    </plurals>
+    <string name="dash_workouts_none">No workouts this week</string>
+    <string name="dash_workouts_total">%1$s total</string>
+    <string name="dash_open_details">Open details</string>
+    <string name="dash_value_dash">—</string>
+</resources>

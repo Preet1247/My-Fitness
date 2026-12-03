@@ -43,6 +43,11 @@ class BackupSettings(context: Context) {
             .apply()
     }
 
+    /** Time of the last successful manual backup, or null when none was made. */
+    fun lastManualBackupMs(): Long? = prefs.getLong("lastManualMs", 0).takeIf { it > 0 }
+
+    fun recordManualBackup(nowMs: Long) { prefs.edit().putLong("lastManualMs", nowMs).apply() }
+
     fun recordResult(status: AutoStatus, nowMs: Long) {
         val e = prefs.edit().putLong("lastAttemptMs", nowMs).putString("lastStatus", status.name)
         if (status == AutoStatus.OK) e.putLong("lastSuccessMs", nowMs)

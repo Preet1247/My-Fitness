@@ -49,7 +49,7 @@ android {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
             // Compose test activity (ui-test-manifest) is debug-only, so screenshot tests run on debug variants only.
-            all { t -> if (t.name.contains("Release")) t.exclude("**/ScreenshotTest*") }
+            all { t -> if (t.name.contains("Release")) t.exclude("**/*ScreenshotTest*") }
         }
     }
 }
@@ -75,6 +75,10 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material3.windowsizeclass)
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
