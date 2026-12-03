@@ -31,4 +31,5 @@ include(
     ":feature:backup",
     ":feature:health",
     ":feature:notifications",
+    ":feature:analytics",
 )

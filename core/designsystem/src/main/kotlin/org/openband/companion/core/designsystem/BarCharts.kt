@@ -38,6 +38,13 @@ data class BarPoint(
     val tooltipValue: String,
     /** Index into the chart's `barColors` when per-bar colours are used (e.g. stress levels). */
     val colorIndex: Int? = null,
+    /** Short axis label candidate used by the adaptive axis of [InteractiveBarChart] (falls back to [label]). */
+    val shortLabel: String? = null,
+    /** Previous-period value at the same position (ghost bar); null = none. */
+    val compareValue: Float? = null,
+    val compareText: String? = null,
+    /** When set the bar is drawn stacked (bottom-up) with the chart's `barColors`; [value] is their sum. */
+    val segments: List<Float>? = null,
 )
 
 /** Vertical gradient bars with grid, right-hand axis labels, optional goal line and tap/drag tooltip. */

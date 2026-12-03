@@ -23,9 +23,9 @@ object Shaping {
 
     // ---------- shared helpers ----------
 
-    internal fun strideMeters(heightCm: Int) = heightCm * 0.415 / 100.0
+    fun strideMeters(heightCm: Int) = heightCm * 0.415 / 100.0
 
-    internal fun distanceMeters(steps: Long, heightCm: Int) = (steps * strideMeters(heightCm)).roundToInt()
+    fun distanceMeters(steps: Long, heightCm: Int) = (steps * strideMeters(heightCm)).roundToInt()
 
     /** Active minutes estimate: steps / ~100 steps per minute of purposeful movement. ESTIMATE. */
     internal fun activeMinutes(steps: Long) = (steps / 100).toInt().coerceIn(0, 24 * 60)
@@ -53,7 +53,7 @@ object Shaping {
     private fun bucketTitles(sel: PeriodSelection, ctx: ShapeContext): List<Pair<String?, String>> = when (sel.period) {
         Period.DAY -> (0 until 24).map { h -> (if (h % 6 == 0) "%02d".format(h) else null) to "%02d:00 – %02d:00".format(h, (h + 1) % 24) }
         Period.WEEK -> sel.range.days.map { shortDay(it.dayOfWeek, ctx.locale) to "${shortDay(it.dayOfWeek, ctx.locale)} ${it.dayOfMonth} ${monthShort(it.monthValue, ctx.locale)}" }
-        Period.MONTH -> sel.range.days.map { d -> (if ((d.dayOfMonth - 1) % 7 == 0) d.dayOfMonth.toString() else null) to "${d.dayOfMonth} ${monthShort(d.monthValue, ctx.locale)}" }
+        Period.MONTH, Period.RANGE -> sel.range.days.map { d -> (if ((d.dayOfMonth - 1) % 7 == 0) d.dayOfMonth.toString() else null) to "${d.dayOfMonth} ${monthShort(d.monthValue, ctx.locale)}" }
         Period.YEAR -> (1..12).map { m -> monthShort(m, ctx.locale).take(3) to "${monthShort(m, ctx.locale)} ${sel.anchor.year}" }
     }
 

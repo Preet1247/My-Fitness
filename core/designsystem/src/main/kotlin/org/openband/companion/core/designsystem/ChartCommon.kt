@@ -147,17 +147,20 @@ internal fun DrawScope.drawTooltip(
     anchor: Offset,
     boundsWidth: Float,
     minTop: Float = 0f,
+    extra: String? = null,
 ) {
     val t = measurer.measure(title, style.tooltipTitle)
     val v = measurer.measure(value, style.tooltipValue)
+    val x2 = extra?.let { measurer.measure(it, style.tooltipTitle) }
     val padH = 12.dp.toPx(); val padV = 8.dp.toPx()
-    val w = maxOf(t.size.width, v.size.width) + padH * 2
-    val h = t.size.height + v.size.height + padV * 2
+    val w = maxOf(t.size.width, v.size.width, x2?.size?.width ?: 0) + padH * 2
+    val h = t.size.height + v.size.height + (x2?.size?.height ?: 0) + padV * 2
     val x = (anchor.x - w / 2).coerceIn(0f, (boundsWidth - w).coerceAtLeast(0f))
     val y = (anchor.y - h - 10.dp.toPx()).coerceAtLeast(minTop)
     drawRoundRect(style.tooltipBg, Offset(x, y), Size(w, h), CornerRadius(12.dp.toPx()))
     drawText(t, topLeft = Offset(x + padH, y + padV))
     drawText(v, topLeft = Offset(x + padH, y + padV + t.size.height))
+    if (x2 != null) drawText(x2, topLeft = Offset(x + padH, y + padV + t.size.height + v.size.height))
 }
 
 @Composable

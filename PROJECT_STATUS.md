@@ -100,3 +100,11 @@ Shared brief: `docs/REA/WORKER_BRIEF.md`. | Feature tracing | Sonnet | Phase 2 p
 - Original design (no Xiaomi assets/palette). PM reviewed all screenshots (`docs/screenshots/`), sent 4 fixes back (dark-mode contrast, hypnogram, tooltip defaults, greeting) — verified fixed.
 - 134 tests pass; offline APK still has no INTERNET. APK: `dist/OpenBand-offline-debug-0.3.apk`.
 - Estimates (calories, resting HR, sleep score, zones) are app-side estimates, labelled in UI; real band values replace them once sync works.
+
+## Charts and analytics (Worker D, 2026-12-03)
+- `:core:designsystem`: interactive bar/line charts (pinch-zoom, pan, day snapping, tap/drag tooltip, min/max/avg, previous-period overlay, adaptive labels, data-table view, LTTB downsampling, `drawWithCache`), `RangeChips`, `CustomRangeDialog` (DateRangePicker), `ActivityCalendar`, `RouteCanvas`.
+- `:feature:health`: ranges Today/Yesterday/7/30/90/Custom plus Day/Week/Month/Year; `Metric.DISTANCE` (estimated); DST-correct local-day aggregation (UTC quarter-hour buckets regrouped per `ZoneId`, fixes the fixed-offset bug); LRU cache per range; metrics without data show a reason, never zeros.
+- `:feature:analytics` (new): routes `analytics`, `analytics:records|goals|calendar|search|workouts|workout-stats|workout:<id>`; mount with `AnalyticsDestination` (route, repo, env, onNavigate, onBack, routes). Route UI and GPX/TCX stay hidden until a `RouteSource` supplies data (default `NoRouteSource`).
+- Perf (JVM, 1.05M minute samples per metric, 2 years): aggregation 7/30/90 days / 2 years = 0.5/0.3/0.7/3.9 ms (steps), shaping 5-9 ms, LTTB 1.05M to 1000 points 7.8 ms, regroup 70k buckets 2.7 ms. All far below the 200 ms target (VERIFIED: `feature/health/build/reports/perf.txt`).
+- Tests: health 38, analytics 26, designsystem chart math 14, all pass; `test assembleOfflineDebug` passes. Screenshots in `docs/screenshots/charts/{light,dark}`.
+- Open: sample tables lack a `timestampMs`-only index (schema change, Worker C/PM); band sleep-stage and sport numbering still UNKNOWN; no per-sample pace/GPS, so splits are not shown; goals come from `UserProfile` (TODO for a preference interface); old BarChart/LineChart not yet removed.

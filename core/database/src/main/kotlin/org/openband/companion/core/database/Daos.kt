@@ -83,6 +83,11 @@ interface StepSampleDao {
     /** Aggregates per fixed-width bucket; bucket = (timestampMs + offsetMs) / bucketMs (offsetMs = zone offset gives local days/hours). */
     @Query("SELECT ((timestampMs + :offsetMs) / :bucketMs) AS bucket, SUM(steps) AS total, MIN(steps) AS lo, MAX(steps) AS hi, AVG(steps) AS mean, COUNT(*) AS cnt FROM step_sample WHERE timestampMs >= :fromMs AND timestampMs < :toMs GROUP BY bucket ORDER BY bucket")
     fun observeBuckets(fromMs: Long, toMs: Long, offsetMs: Long, bucketMs: Long): Flow<List<Bucket>>
+    /** Like [observeBuckets] but restricted to rows whose isDemo flag is in [demoFlags] (real = [false], demo = [true]). */
+    @Query("SELECT ((timestampMs + :offsetMs) / :bucketMs) AS bucket, SUM(steps) AS total, MIN(steps) AS lo, MAX(steps) AS hi, AVG(steps) AS mean, COUNT(*) AS cnt FROM step_sample WHERE timestampMs >= :fromMs AND timestampMs < :toMs AND isDemo IN (:demoFlags) GROUP BY bucket ORDER BY bucket")
+    fun observeBucketsBySource(fromMs: Long, toMs: Long, offsetMs: Long, bucketMs: Long, demoFlags: List<Boolean>): Flow<List<Bucket>>
+    /** True when the table holds any row (real or demo). */
+    @Query("SELECT EXISTS(SELECT 1 FROM step_sample)") fun observeHasAny(): Flow<Boolean>
     @Query("SELECT * FROM step_sample ORDER BY timestampMs DESC LIMIT 1")
     fun observeLatest(): Flow<StepSample?>
     @Query("DELETE FROM step_sample") suspend fun deleteAll()
@@ -99,6 +104,11 @@ interface HeartRateSampleDao {
     /** Aggregates per fixed-width bucket; bucket = (timestampMs + offsetMs) / bucketMs (offsetMs = zone offset gives local days/hours). */
     @Query("SELECT ((timestampMs + :offsetMs) / :bucketMs) AS bucket, SUM(bpm) AS total, MIN(bpm) AS lo, MAX(bpm) AS hi, AVG(bpm) AS mean, COUNT(*) AS cnt FROM heart_rate_sample WHERE timestampMs >= :fromMs AND timestampMs < :toMs GROUP BY bucket ORDER BY bucket")
     fun observeBuckets(fromMs: Long, toMs: Long, offsetMs: Long, bucketMs: Long): Flow<List<Bucket>>
+    /** Like [observeBuckets] but restricted to rows whose isDemo flag is in [demoFlags] (real = [false], demo = [true]). */
+    @Query("SELECT ((timestampMs + :offsetMs) / :bucketMs) AS bucket, SUM(bpm) AS total, MIN(bpm) AS lo, MAX(bpm) AS hi, AVG(bpm) AS mean, COUNT(*) AS cnt FROM heart_rate_sample WHERE timestampMs >= :fromMs AND timestampMs < :toMs AND isDemo IN (:demoFlags) GROUP BY bucket ORDER BY bucket")
+    fun observeBucketsBySource(fromMs: Long, toMs: Long, offsetMs: Long, bucketMs: Long, demoFlags: List<Boolean>): Flow<List<Bucket>>
+    /** True when the table holds any row (real or demo). */
+    @Query("SELECT EXISTS(SELECT 1 FROM heart_rate_sample)") fun observeHasAny(): Flow<Boolean>
     @Query("SELECT * FROM heart_rate_sample ORDER BY timestampMs DESC LIMIT 1")
     fun observeLatest(): Flow<HeartRateSample?>
     @Query("DELETE FROM heart_rate_sample") suspend fun deleteAll()
@@ -115,6 +125,11 @@ interface Spo2SampleDao {
     /** Aggregates per fixed-width bucket; bucket = (timestampMs + offsetMs) / bucketMs (offsetMs = zone offset gives local days/hours). */
     @Query("SELECT ((timestampMs + :offsetMs) / :bucketMs) AS bucket, SUM(percent) AS total, MIN(percent) AS lo, MAX(percent) AS hi, AVG(percent) AS mean, COUNT(*) AS cnt FROM spo2_sample WHERE timestampMs >= :fromMs AND timestampMs < :toMs GROUP BY bucket ORDER BY bucket")
     fun observeBuckets(fromMs: Long, toMs: Long, offsetMs: Long, bucketMs: Long): Flow<List<Bucket>>
+    /** Like [observeBuckets] but restricted to rows whose isDemo flag is in [demoFlags] (real = [false], demo = [true]). */
+    @Query("SELECT ((timestampMs + :offsetMs) / :bucketMs) AS bucket, SUM(percent) AS total, MIN(percent) AS lo, MAX(percent) AS hi, AVG(percent) AS mean, COUNT(*) AS cnt FROM spo2_sample WHERE timestampMs >= :fromMs AND timestampMs < :toMs AND isDemo IN (:demoFlags) GROUP BY bucket ORDER BY bucket")
+    fun observeBucketsBySource(fromMs: Long, toMs: Long, offsetMs: Long, bucketMs: Long, demoFlags: List<Boolean>): Flow<List<Bucket>>
+    /** True when the table holds any row (real or demo). */
+    @Query("SELECT EXISTS(SELECT 1 FROM spo2_sample)") fun observeHasAny(): Flow<Boolean>
     @Query("SELECT * FROM spo2_sample ORDER BY timestampMs DESC LIMIT 1")
     fun observeLatest(): Flow<Spo2Sample?>
     @Query("DELETE FROM spo2_sample") suspend fun deleteAll()
@@ -131,6 +146,11 @@ interface StressSampleDao {
     /** Aggregates per fixed-width bucket; bucket = (timestampMs + offsetMs) / bucketMs (offsetMs = zone offset gives local days/hours). */
     @Query("SELECT ((timestampMs + :offsetMs) / :bucketMs) AS bucket, SUM(level) AS total, MIN(level) AS lo, MAX(level) AS hi, AVG(level) AS mean, COUNT(*) AS cnt FROM stress_sample WHERE timestampMs >= :fromMs AND timestampMs < :toMs GROUP BY bucket ORDER BY bucket")
     fun observeBuckets(fromMs: Long, toMs: Long, offsetMs: Long, bucketMs: Long): Flow<List<Bucket>>
+    /** Like [observeBuckets] but restricted to rows whose isDemo flag is in [demoFlags] (real = [false], demo = [true]). */
+    @Query("SELECT ((timestampMs + :offsetMs) / :bucketMs) AS bucket, SUM(level) AS total, MIN(level) AS lo, MAX(level) AS hi, AVG(level) AS mean, COUNT(*) AS cnt FROM stress_sample WHERE timestampMs >= :fromMs AND timestampMs < :toMs AND isDemo IN (:demoFlags) GROUP BY bucket ORDER BY bucket")
+    fun observeBucketsBySource(fromMs: Long, toMs: Long, offsetMs: Long, bucketMs: Long, demoFlags: List<Boolean>): Flow<List<Bucket>>
+    /** True when the table holds any row (real or demo). */
+    @Query("SELECT EXISTS(SELECT 1 FROM stress_sample)") fun observeHasAny(): Flow<Boolean>
     @Query("SELECT * FROM stress_sample ORDER BY timestampMs DESC LIMIT 1")
     fun observeLatest(): Flow<StressSample?>
     @Query("DELETE FROM stress_sample") suspend fun deleteAll()
@@ -147,6 +167,7 @@ interface SleepDao {
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun restoreSessions(items: List<SleepSession>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertSession(session: SleepSession): Long
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun insertSegments(items: List<SleepSegment>)
+    @Query("SELECT EXISTS(SELECT 1 FROM sleep_session)") fun observeHasAny(): Flow<Boolean>
     @Query("SELECT * FROM sleep_session ORDER BY startMs") suspend fun allSessions(): List<SleepSession>
     @Query("SELECT * FROM sleep_segment ORDER BY sessionId, startMs") suspend fun allSegments(): List<SleepSegment>
     @Query("SELECT * FROM sleep_segment WHERE sessionId = :sessionId ORDER BY startMs")
@@ -165,6 +186,7 @@ interface WorkoutDao {
     @Query("SELECT * FROM workout ORDER BY startMs") suspend fun all(): List<Workout>
     @Query("SELECT * FROM workout ORDER BY startMs DESC") fun observeAll(): Flow<List<Workout>>
     @Query("SELECT * FROM workout WHERE id = :id") fun observe(id: Long): Flow<Workout?>
+    @Query("SELECT EXISTS(SELECT 1 FROM workout)") fun observeHasAny(): Flow<Boolean>
 }
 
 @Dao
