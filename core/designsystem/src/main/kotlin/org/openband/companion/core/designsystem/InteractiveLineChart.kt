@@ -282,7 +282,7 @@ fun InteractiveLineChart(
                             drawCircle(color, 4.5f * density, Offset(x, y))
                             val (title, value) = tooltip(pt)
                             val prev = if (compareOn && hasCompare && cxs != null) nearest(cxs, pt.x).takeIf { it >= 0 && abs(cxs[it] - pt.x) <= gap }?.let { "Previous: ${yFormat(cys!![it])}" } else null
-                            drawTooltip(measurer, style, title, value, Offset(x, y), plotR + rightG, extra = prev)
+                            drawTooltip(measurer, style, title, value, Offset(x, y), plotR, extra = prev)
                         }
                     }
                 },

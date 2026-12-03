@@ -12,8 +12,8 @@ android {
         applicationId = "org.openband.companion" // placeholder
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-pre-alpha"
+        versionCode = 4
+        versionName = "0.4.0"
     }
 
     flavorDimensions += "network"
@@ -69,6 +69,7 @@ dependencies {
     implementation(project(":feature:settings"))
     implementation(project(":feature:backup"))
     implementation(project(":feature:health"))
+    implementation(project(":feature:analytics"))
     implementation(project(":core:designsystem"))
     // Only the online flavor may contain the network gateway.
     "onlineImplementation"(project(":core:network"))

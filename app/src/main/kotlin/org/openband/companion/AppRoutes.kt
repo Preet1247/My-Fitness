@@ -32,6 +32,9 @@ import org.openband.companion.feature.devices.DeviceHomeScreen
 import org.openband.companion.feature.devices.DeviceHomeUi
 import org.openband.companion.feature.devices.DevicesScreen
 import org.openband.companion.feature.devices.DevicesViewModel
+import org.openband.companion.feature.analytics.AnalyticsDestination
+import org.openband.companion.feature.analytics.AnalyticsRoutes
+import org.openband.companion.feature.health.Environment
 import org.openband.companion.feature.health.Metric
 import org.openband.companion.feature.health.MetricDetailViewModel
 import org.openband.companion.feature.health.WorkoutViewModel
@@ -90,7 +93,7 @@ internal fun TabContent(
         Tab.Workout -> {
             val vm: WorkoutViewModel = viewModel(factory = WorkoutViewModel.factory(container.healthRepository))
             val ui by vm.ui.collectAsStateWithLifecycle()
-            WorkoutScreen(ui, onOpenWorkout = { push("workout:$it") }, modifier = modifier)
+            WorkoutScreen(ui, onOpenWorkout = { push("workout:$it") }, modifier = modifier, onOpenHistory = { push(AnalyticsRoutes.WORKOUT_HISTORY) })
         }
         Tab.Device -> {
             val name by container.connectedDevice.collectAsStateWithLifecycle()
@@ -119,7 +122,7 @@ internal fun TabContent(
                     onTheme = prefs::setTheme, onGraphRange = prefs::setDefaultRange, onShowAverage = prefs::setShowAverage,
                     onNotifications = { push(NOTIFICATIONS_ROUTE) },
                     onPrivacy = { push("privacy") }, onBackup = { push("backup") }, onData = { push("data") },
-                    onDemo = { push("demo") }, onAbout = { push("about") },
+                    onDemo = { push("demo") }, onAbout = { push("about") }, onAnalytics = { push(AnalyticsRoutes.HUB) },
                 ),
             )
         }
@@ -140,6 +143,9 @@ internal fun RouteContent(
     pop: () -> Unit,
 ) {
     when {
+        AnalyticsRoutes.isAnalytics(route) -> AnalyticsDestination(
+            route, container.healthRepository, Environment(), onNavigate = push, onBack = pop, modifier = modifier,
+        )
         route.startsWith("metric:") -> {
             val metric = Metric.parse(route.removePrefix("metric:")) ?: Metric.STEPS
             val vm: MetricDetailViewModel = viewModel(key = route, factory = MetricDetailViewModel.factory(metric, container.healthRepository))

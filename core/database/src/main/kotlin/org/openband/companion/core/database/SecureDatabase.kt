@@ -22,7 +22,7 @@ object SecureDatabase {
         val passphrase = DatabasePassphrase(context).getOrCreate()
         return Room.databaseBuilder(context, AppDatabase::class.java, NAME)
             .openHelperFactory(SupportOpenHelperFactory(passphrase))
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             .build()
     }
 }

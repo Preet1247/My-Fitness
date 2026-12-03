@@ -81,6 +81,7 @@ fun WorkoutScreen(
     ui: WorkoutListUi?,
     onOpenWorkout: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenHistory: (() -> Unit)? = null,
 ) {
     var startDialog by rememberSaveable { mutableStateOf<String?>(null) }
     androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
@@ -98,6 +99,12 @@ fun WorkoutScreen(
                     SummaryTile("Time", ui.weekDuration, Modifier.weight(1f))
                     SummaryTile("Calories", "${ui.weekKcal}", Modifier.weight(1f), "kcal")
                 }
+            }
+        }
+        if (onOpenHistory != null) {
+            OBCard(Modifier.fillMaxWidth(), onClick = onOpenHistory) {
+                Text("History and statistics", style = MaterialTheme.typography.titleMedium)
+                Text("Filter by sport and date, compare totals, export CSV/JSON/GPX/TCX", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         SectionHeader("Start a workout")

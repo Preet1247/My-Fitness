@@ -283,9 +283,10 @@ object RangeShaping {
         )
         return DetailUi(
             Metric.HEART_RATE, sel, rangeLabel(sel, ctx.today, ctx.locale), sel.canGoNext(ctx.today),
-            Headline(resting?.roundToInt()?.toString() ?: avg.roundToInt().toString(), "bpm", if (resting != null) "Average resting (est.)" else "Average"),
+            // The headline describes the main chart (daily averages); the resting estimate has its own section.
+            Headline(avg.roundToInt().toString(), "bpm", "Daily average"),
             line, null, rows, "About heart rate", explainer, true,
-            trend = periodTrend(if (resting != null) restingCur.values.toList() else inp.daily.map { it.mean }, if (resting != null) restingPrev.values.toList() else inp.prevDaily.map { it.mean }, sel),
+            trend = periodTrend(inp.daily.map { it.mean }, inp.prevDaily.map { it.mean }, sel),
             sections = sections, demo = inp.demo, compareLabel = compareName(sel),
         )
     }

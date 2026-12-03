@@ -7,7 +7,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 
 /** Single source of the Room schema version; also recorded in backup headers. */
 object DatabaseSchema {
-    const val VERSION = 3
+    const val VERSION = 4
 }
 
 @Database(
@@ -67,5 +67,20 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
         db.execSQL("CREATE TABLE IF NOT EXISTS `sync_checkpoint` (`deviceId` TEXT NOT NULL, `dataType` TEXT NOT NULL, `cursorMs` INTEGER NOT NULL, `updatedAtMs` INTEGER NOT NULL, PRIMARY KEY(`deviceId`, `dataType`))")
 
         db.execSQL("CREATE TABLE IF NOT EXISTS `notification_app` (`packageName` TEXT NOT NULL, `label` TEXT NOT NULL, `allowed` INTEGER NOT NULL, `lastSeenMs` INTEGER NOT NULL, PRIMARY KEY(`packageName`))")
+    }
+}
+
+/**
+ * v3 -> v4: time-range indices. Chart/analytics queries filter on time without a device id, which the
+ * `(deviceId, time)` unique index cannot serve, so they scanned the whole table. Indices only; no data change.
+ */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        listOf("step_sample", "heart_rate_sample", "spo2_sample", "stress_sample").forEach { t ->
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_${t}_timestampMs` ON `$t` (`timestampMs`)")
+        }
+        listOf("sleep_session", "workout").forEach { t ->
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_${t}_startMs` ON `$t` (`startMs`)")
+        }
     }
 }

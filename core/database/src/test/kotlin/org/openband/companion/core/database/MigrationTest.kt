@@ -21,7 +21,7 @@ import org.robolectric.annotation.Config
 
 /**
  * Builds a real version-2 database from the exported Room schema (schemas/.../2.json), fills it, then lets Room
- * open it as version 3 with [MIGRATION_2_3]. Room validates the migrated tables against the v3 entities, so a
+ * open it as the current version via [MIGRATION_2_3] and [MIGRATION_3_4]. Room validates the migrated tables against the current entities, so a
  * wrong column/index/primary key in the migration fails here (IllegalStateException "Migration didn't properly handle").
  */
 @RunWith(RobolectricTestRunner::class)
@@ -37,8 +37,10 @@ class MigrationTest {
         File("schemas/org.openband.companion.core.database.AppDatabase/$version.json").takeIf { it.exists() }
             ?: File("core/database/schemas/org.openband.companion.core.database.AppDatabase/$version.json")
 
-    private fun createV2(): Unit {
-        val json = JSONObject(schemaFile(2).readText()).getJSONObject("database")
+    private fun createV2(): Unit = createAt(2)
+
+    private fun createAt(version: Int): Unit {
+        val json = JSONObject(schemaFile(version).readText()).getJSONObject("database")
         val path = context.getDatabasePath(dbName).also { it.parentFile?.mkdirs() }
         val raw = SQLiteDatabase.openOrCreateDatabase(path, null)
         val entities = json.getJSONArray("entities")
@@ -49,21 +51,43 @@ class MigrationTest {
             val idx = e.optJSONArray("indices")
             if (idx != null) for (j in 0 until idx.length()) raw.execSQL(idx.getJSONObject(j).getString("createSql").replace("\${TABLE_NAME}", table))
         }
-        raw.execSQL("INSERT INTO device (id, name, address, model, addedAtMs, lastSyncMs) VALUES ('d1', 'Band', 'AA:BB:CC:DD:EE:FF', 'Smart Band', 1000, 2000)")
+        if (version >= 3) raw.execSQL("INSERT INTO device (id, name, address, model, addedAtMs, lastSyncMs, autoReconnect, capabilities) VALUES ('d1', 'Band', 'AA:BB:CC:DD:EE:FF', 'Smart Band', 1000, 2000, 0, '')")
+        else raw.execSQL("INSERT INTO device (id, name, address, model, addedAtMs, lastSyncMs) VALUES ('d1', 'Band', 'AA:BB:CC:DD:EE:FF', 'Smart Band', 1000, 2000)")
         raw.execSQL("INSERT INTO step_sample (deviceId, timestampMs, steps, isDemo) VALUES ('d1', 5000, 42, 0)")
-        raw.version = 2
+        raw.version = version
         raw.close()
     }
 
     private fun openV3() = Room.databaseBuilder(context, AppDatabase::class.java, dbName)
-        .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
         .allowMainThreadQueries()
         .build()
 
     @Test fun schemaFilesForV2AndV3Exist() {
         assertTrue(schemaFile(2).exists())
         assertTrue("run the build once to export schemas/3.json", schemaFile(3).exists())
-        assertEquals(3, DatabaseSchema.VERSION)
+        assertTrue("run the build once to export schemas/4.json", schemaFile(4).exists())
+        assertEquals(4, DatabaseSchema.VERSION)
+    }
+
+    @Test fun migration3To4AddsTimeIndicesAndRangeQueriesUseThem() = runBlocking {
+        createAt(3)
+        val db = openV3()
+        try {
+            assertEquals(1, db.stepDao().all().size)
+            val sdb = db.openHelper.readableDatabase
+            fun plan(sql: String): String = sdb.query("EXPLAIN QUERY PLAN $sql").use { c ->
+                buildString { while (c.moveToNext()) append(c.getString(c.columnCount - 1)).append('\n') }
+            }
+            for (t in listOf("step_sample", "heart_rate_sample", "spo2_sample", "stress_sample")) {
+                val p = plan("SELECT * FROM $t WHERE timestampMs >= 0 AND timestampMs < 10 ORDER BY timestampMs")
+                assertTrue("$t range query should use the time index, plan was: $p", p.contains("index_${t}_timestampMs"))
+            }
+            for (t in listOf("sleep_session", "workout")) {
+                val p = plan("SELECT * FROM $t WHERE startMs >= 0 AND startMs < 10")
+                assertTrue("$t range query should use the time index, plan was: $p", p.contains("index_${t}_startMs"))
+            }
+        } finally { db.close() }
     }
 
     @Test fun migration2To3KeepsDataAndAddsDefaults() = runBlocking {

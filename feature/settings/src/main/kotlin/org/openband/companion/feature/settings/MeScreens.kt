@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Notifications
@@ -88,6 +89,7 @@ class MeActions(
     val onData: () -> Unit = {},
     val onDemo: () -> Unit = {},
     val onAbout: () -> Unit = {},
+    val onAnalytics: () -> Unit = {},
 )
 
 @Composable
@@ -189,6 +191,9 @@ fun MeScreen(
                 }
             }
 
+            SettingsGroup(header = stringResource(R.string.me_section_analytics)) {
+                SettingsRow(stringResource(R.string.me_analytics), subtitle = stringResource(R.string.me_analytics_hint), icon = Icons.Rounded.Insights, onClick = actions.onAnalytics)
+            }
             SettingsGroup(header = stringResource(R.string.me_section_notifications)) {
                 SettingsRow(stringResource(R.string.me_notifications), subtitle = stringResource(R.string.me_notifications_hint), icon = Icons.Rounded.Notifications, onClick = actions.onNotifications)
             }

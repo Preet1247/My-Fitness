@@ -42,6 +42,9 @@
     <string name="me_off">Off</string>
 
     <string name="me_section_notifications">Notifications</string>
+    <string name="me_section_analytics">Insights</string>
+    <string name="me_analytics">Analytics and records</string>
+    <string name="me_analytics_hint">Personal records, goal history, calendar, search and workout statistics</string>
     <string name="me_notifications">Notification preferences</string>
     <string name="me_notifications_hint">Choose which alerts the band and this app may show</string>
 

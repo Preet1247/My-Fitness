@@ -31,7 +31,7 @@ data class Device(
 )
 
 @Serializable
-@Entity(tableName = "step_sample", indices = [Index("deviceId", "timestampMs", unique = true)])
+@Entity(tableName = "step_sample", indices = [Index("deviceId", "timestampMs", unique = true), Index("timestampMs")])
 data class StepSample(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val deviceId: String,
@@ -42,7 +42,7 @@ data class StepSample(
 )
 
 @Serializable
-@Entity(tableName = "heart_rate_sample", indices = [Index("deviceId", "timestampMs", unique = true)])
+@Entity(tableName = "heart_rate_sample", indices = [Index("deviceId", "timestampMs", unique = true), Index("timestampMs")])
 data class HeartRateSample(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val deviceId: String,
@@ -53,7 +53,7 @@ data class HeartRateSample(
 )
 
 @Serializable
-@Entity(tableName = "spo2_sample", indices = [Index("deviceId", "timestampMs", unique = true)])
+@Entity(tableName = "spo2_sample", indices = [Index("deviceId", "timestampMs", unique = true), Index("timestampMs")])
 data class Spo2Sample(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val deviceId: String,
@@ -64,7 +64,7 @@ data class Spo2Sample(
 )
 
 @Serializable
-@Entity(tableName = "stress_sample", indices = [Index("deviceId", "timestampMs", unique = true)])
+@Entity(tableName = "stress_sample", indices = [Index("deviceId", "timestampMs", unique = true), Index("timestampMs")])
 data class StressSample(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val deviceId: String,
@@ -75,7 +75,7 @@ data class StressSample(
 )
 
 @Serializable
-@Entity(tableName = "sleep_session", indices = [Index("deviceId", "startMs", unique = true)])
+@Entity(tableName = "sleep_session", indices = [Index("deviceId", "startMs", unique = true), Index("startMs")])
 data class SleepSession(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val deviceId: String,
@@ -101,7 +101,7 @@ data class SleepSegment(
 )
 
 @Serializable
-@Entity(tableName = "workout", indices = [Index("deviceId", "startMs", unique = true)])
+@Entity(tableName = "workout", indices = [Index("deviceId", "startMs", unique = true), Index("startMs")])
 data class Workout(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val deviceId: String,

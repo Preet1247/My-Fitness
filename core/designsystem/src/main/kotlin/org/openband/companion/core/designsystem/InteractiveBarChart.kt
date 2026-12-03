@@ -231,7 +231,7 @@ fun InteractiveBarChart(
                             val cx = (sel + 0.5f - vp.start) * slot
                             val top = yOf(b.value * p)
                             drawTooltip(
-                                measurer, style, b.tooltipTitle, b.tooltipValue, Offset(cx.coerceIn(0f, plotR), top), plotR + rightG,
+                                measurer, style, b.tooltipTitle, b.tooltipValue, Offset(cx.coerceIn(0f, plotR), top), plotR,
                                 extra = if (compareOn && b.compareText != null) "Previous: ${b.compareText}" else null,
                             )
                         }
