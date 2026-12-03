@@ -209,7 +209,7 @@ fun InteractiveBarChart(
                                         )
                                     }
                                 }
-                                labelText[i - first]?.let { r -> drawText(r, topLeft = Offset(cx - r.size.width / 2f, plotB + 14f * density - r.size.height / 2f)) }
+                                labelText[i - first]?.let { r -> drawText(r, topLeft = Offset((cx - r.size.width / 2f).coerceIn(0f, (plotR - r.size.width).coerceAtLeast(0f)), plotB + 14f * density - r.size.height / 2f)) }
                             }
                             statLines.forEach { (v, r, c) ->
                                 val y = yOf(v)

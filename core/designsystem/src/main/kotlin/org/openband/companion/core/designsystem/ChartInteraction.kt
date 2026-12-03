@@ -126,10 +126,12 @@ internal fun ChartToolbar(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxWidth()) {
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+        androidx.compose.foundation.layout.FlowRow(
+            Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(0.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             FilterChip(statsOn, { onStats(!statsOn) }, { Text("Min / max / avg", style = MaterialTheme.typography.labelMedium) })
             if (compareAvailable) FilterChip(compareOn, { onCompare(!compareOn) }, { Text(compareLabel, style = MaterialTheme.typography.labelMedium) })

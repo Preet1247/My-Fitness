@@ -110,6 +110,7 @@ class WorkoutDetailPlusUi(
     val maxHr: Int,
     val splitsNote: String,
     val paceNote: String,
+    val export: WorkoutExport,
 )
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -361,6 +362,7 @@ fun workoutDetailPlusFlow(repo: HealthRepository, env: Environment, routes: Rout
                     base, w, route, WorkoutExporter.available(e), maxHr,
                     "Splits need distance samples over time. The band data imported so far only has a total distance per workout, so splits are not available.",
                     if (w.distanceMeters == null) "No distance was recorded, so there is no pace or speed." else "Only the average is available: the band data has no pace or speed samples over time.",
+                    e,
                 )
             }
         }

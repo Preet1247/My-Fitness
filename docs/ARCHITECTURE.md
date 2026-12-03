@@ -22,6 +22,7 @@ Evidence base: `docs/REA/*`. Nothing here copies Xiaomi code; protocol constants
 | `:feature:dashboard` | Android lib | Today summary and privacy dashboard card. |
 | `:feature:devices` | Android lib | Scan, pair, device details, battery, remove. |
 | `:feature:settings` | Android lib | Network mode, data export/import/wipe, about. |
+| `:feature:analytics` | Android lib | Summaries, personal records, goal history and streaks, activity calendar, health-data search, workout history/statistics/detail, CSV/JSON/GPX/TCX export via SAF. Entry point `AnalyticsDestination`. |
 | `:app` | Android app | Navigation, DI (manual or Hilt; PM prefers manual to keep dependencies small), flavors `offline` / `online`. |
 Later modules: `:feature:health`, `:feature:sleep`, `:feature:workouts`, `:feature:notifications`, `:feature:watchfaces`, `:feature:backup`.
 

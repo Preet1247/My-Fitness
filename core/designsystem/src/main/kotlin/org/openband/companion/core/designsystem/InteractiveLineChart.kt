@@ -243,7 +243,7 @@ fun InteractiveLineChart(
                         }
                         xl.forEach { (pos, r) ->
                             val x = xOf(pos).coerceIn(14f * density, plotR - 10f * density)
-                            drawText(r, topLeft = Offset(x - r.size.width / 2f, plotB + 14f * density - r.size.height / 2f))
+                            drawText(r, topLeft = Offset((x - r.size.width / 2f).coerceIn(0f, (plotR - r.size.width).coerceAtLeast(0f)), plotB + 14f * density - r.size.height / 2f))
                         }
                         refText.forEach { (r, t) ->
                             dashedLine(color.copy(alpha = 0.75f), Offset(0f, yOf(r.y)), Offset(plotR, yOf(r.y)), 1.5f * density)
