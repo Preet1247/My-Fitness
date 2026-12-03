@@ -7,6 +7,7 @@ plugins {
 
 android {
     namespace = "org.openband.companion.core.database"
+    testOptions { unitTests { isIncludeAndroidResources = true; isReturnDefaultValues = true } }
 }
 
 ksp {
@@ -23,4 +24,6 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

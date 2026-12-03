@@ -115,6 +115,9 @@ class DataVault(private val db: AppDatabase) {
         db.withTransaction {
             db.sleepDao().deleteAllSegments()
             db.sleepDao().deleteAllSessions()
+            db.batteryDao().deleteAll()
+            db.connectionLogDao().deleteAll()
+            db.syncCheckpointDao().deleteAll()
             db.deviceDao().deleteAll()
             db.stepDao().deleteAll()
             db.heartRateDao().deleteAll()
