@@ -12,6 +12,7 @@ android {
 dependencies {
     api(project(":core:designsystem"))
     api(project(":core:database"))
+    api(project(":core:privacy"))
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.kotlinx.coroutines.android)

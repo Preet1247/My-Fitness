@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Me tab -->
+    <string name="me_title">Me</string>
+    <string name="me_profile_setup">Set up your profile</string>
+    <string name="me_profile_local">Stored only on this phone</string>
+    <string name="me_demo_banner">Demo data is loaded. Remove it under Developer / Demo data.</string>
+    <string name="me_profile_summary_age">%1$d y</string>
+    <string name="me_sex_female">Female</string>
+    <string name="me_sex_male">Male</string>
+    <string name="me_sex_unset">Not set</string>
+
+    <string name="me_section_appearance">Appearance</string>
+    <string name="me_theme">Theme</string>
+    <string name="me_theme_system">System</string>
+    <string name="me_theme_light">Light</string>
+    <string name="me_theme_dark">Dark</string>
+
+    <string name="me_section_goals">Goals</string>
+    <string name="me_goal_steps">Steps</string>
+    <string name="me_goal_steps_value">%1$s per day</string>
+    <string name="me_goal_calories">Calories</string>
+    <string name="me_goal_calories_value">%1$s kcal per day</string>
+    <string name="me_goal_active">Active minutes</string>
+    <string name="me_goal_active_value">%1$d min per day</string>
+    <string name="me_goal_sleep">Sleep</string>
+    <string name="me_goal_sleep_value">%1$dh %2$dm per night</string>
+
+    <string name="me_units">Units</string>
+    <string name="me_units_metric">Metric (km, kg)</string>
+    <string name="me_units_imperial">Imperial (mi, lb)</string>
+
+    <string name="me_section_graphs">Graphs</string>
+    <string name="me_graph_range">Default time range</string>
+    <string name="me_graph_range_today">Today</string>
+    <string name="me_graph_range_week">7 days</string>
+    <string name="me_graph_range_month">30 days</string>
+    <string name="me_graph_average">Show average line</string>
+    <string name="me_graph_average_hint">Draws your average as a dashed line on charts that support it.</string>
+
+    <string name="me_on">On</string>
+    <string name="me_off">Off</string>
+
+    <string name="me_section_notifications">Notifications</string>
+    <string name="me_notifications">Notification preferences</string>
+    <string name="me_notifications_hint">Choose which alerts the band and this app may show</string>
+
+    <string name="me_section_privacy">Privacy and data</string>
+    <string name="me_privacy_centre">Privacy centre</string>
+    <string name="me_privacy_centre_hint">What this app can and cannot do with your data</string>
+    <string name="me_backup">Backup &amp; restore</string>
+    <string name="me_backup_hint">Encrypted, local, never uploaded</string>
+    <string name="me_data">Data export &amp; delete</string>
+    <string name="me_data_hint">JSON, CSV or erase everything</string>
+
+    <string name="me_section_more">More</string>
+    <string name="me_demo">Developer / Demo data</string>
+    <string name="me_demo_hint">Synthetic data to explore the app</string>
+    <string name="me_about">About</string>
+    <string name="me_about_hint">No account · No ads · No tracking</string>
+
+    <!-- Profile edit -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_nickname">Nickname</string>
+    <string name="profile_height">Height</string>
+    <string name="profile_weight">Weight</string>
+    <string name="profile_age">Age</string>
+    <string name="profile_height_value">%1$d cm</string>
+    <string name="profile_weight_value">%1$d kg</string>
+    <string name="profile_age_value">%1$d years</string>
+    <string name="profile_decrease">Decrease %1$s</string>
+    <string name="profile_increase">Increase %1$s</string>
+    <string name="profile_sex">Sex (used for calorie estimates)</string>
+    <string name="profile_privacy_note">These values never leave your phone. They are only used to estimate calories, distance and heart-rate zones.</string>
+
+    <!-- Goals editor -->
+    <string name="goals_title">Goals</string>
+    <string name="goals_steps">Steps per day</string>
+    <string name="goals_calories">Calories per day (kcal)</string>
+    <string name="goals_active">Active minutes per day</string>
+    <string name="goals_sleep_hours">Sleep: hours</string>
+    <string name="goals_sleep_minutes">Sleep: minutes</string>
+    <string name="goals_save">Save goals</string>
+    <string name="goals_hint">Goals are stored on this phone and drive the rings on the Health tab.</string>
+    <string name="goals_error_empty">Enter a number</string>
+    <string name="goals_error_number">Use digits only</string>
+    <string name="goals_error_low">Must be at least %1$d</string>
+    <string name="goals_error_high">Must be at most %1$d</string>
+    <string name="goals_error_sleep_total">Total sleep goal must be between 4 and 12 hours</string>
+    <string name="goals_range_hint">%1$d to %2$d</string>
+
+    <!-- Demo data -->
+    <string name="demo_title">Developer / Demo data</string>
+    <string name="demo_loaded">Demo data is loaded</string>
+    <string name="demo_none">No demo data</string>
+    <string name="demo_body">Creates 30 days of synthetic steps, heart rate, SpO2, stress, sleep and about ten workouts so you can explore every screen. Every demo row is flagged in the database, and “Remove demo data” deletes only those rows.</string>
+    <string name="demo_load">Load demo data (30 days)</string>
+    <string name="demo_reload">Reload demo data (30 days)</string>
+    <string name="demo_remove">Remove demo data</string>
+    <string name="demo_msg_loaded">Demo data for 30 days loaded</string>
+    <string name="demo_msg_removed">Demo data removed. Your own data was not touched.</string>
+    <string name="demo_msg_failed">Something went wrong. Nothing was changed.</string>
+
+    <!-- About -->
+    <string name="about_title">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_tagline">No account · No ads · No tracking</string>
+    <string name="about_body">An independent, privacy-first companion for fitness bands. Pre-alpha: it does not talk to a band yet and is not affiliated with any band maker.</string>
+    <string name="about_licences">Open-source licences</string>
+    <string name="about_lic_androidx">AndroidX, Jetpack Compose, Material 3 — Apache 2.0</string>
+    <string name="about_lic_icons">Material Symbols icons — Apache 2.0</string>
+    <string name="about_lic_kotlin">Kotlin, kotlinx.coroutines, kotlinx.serialization — Apache 2.0</string>
+    <string name="about_lic_sqlcipher">SQLCipher for Android — BSD-style</string>
+    <string name="about_lic_bc">Bouncy Castle (bcprov) — MIT</string>
+
+    <!-- Data and network screen -->
+    <string name="data_title">Data &amp; network</string>
+    <string name="data_network">Network</string>
+    <string name="data_offline_build">Offline — this build cannot access the internet</string>
+    <string name="data_mode_offline">Offline (default)</string>
+    <string name="data_mode_online">Online (only for features you enable)</string>
+    <string name="data_mode_local">Local network only</string>
+    <string name="data_network_note">No feature uses the network yet; every request is refused and logged.</string>
+    <string name="data_your_data">Your data</string>
+    <string name="data_your_data_body">Everything is stored encrypted on this phone. Exports go only where you save them.</string>
+    <string name="data_export_json">Export JSON</string>
+    <string name="data_export_csv">Export CSV (zip)</string>
+    <string name="data_delete_all">Delete all data</string>
+    <string name="data_backup_body">Backups are encrypted and stay on your device or wherever you save them. OpenBand never uploads them.</string>
+    <string name="data_about">About</string>
+    <string name="data_about_body">OpenBand — independent, privacy-first companion. Pre-alpha, read-only, not yet tested on a band.</string>
+    <string name="data_delete_title">Delete all data?</string>
+    <string name="data_delete_body">This permanently removes every record stored by this app on this phone. Export first if you want a copy.</string>
+    <string name="data_delete_confirm">Delete</string>
+    <string name="data_cancel">Cancel</string>
+    <string name="data_msg_export_ok">Export written</string>
+    <string name="data_msg_export_failed">Export failed. Nothing was changed.</string>
+    <string name="data_msg_delete_ok">All data deleted</string>
+    <string name="data_msg_delete_failed">Delete failed. Nothing was changed.</string>
+</resources>

@@ -1,4 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">OpenBand</string>
+    <string name="tab_health">Health</string>
+    <string name="tab_workout">Workout</string>
+    <string name="tab_device">Device</string>
+    <string name="tab_me">Me</string>
+    <string name="nav_main_label">Main navigation</string>
+    <string name="device_connected">Connected</string>
+    <string name="device_not_connected">Not connected</string>
+    <string name="device_never">Never</string>
+    <string name="notifications_title">Notifications</string>
 </resources>

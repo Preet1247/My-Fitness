@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_title">Privacy centre</string>
+    <string name="privacy_pill_offline">Offline</string>
+    <string name="privacy_hero_title">Your data stays on this phone</string>
+    <string name="privacy_hero_offline_build">This build has no internet permission at all.</string>
+    <string name="privacy_hero_online_build">Network access is controlled by you.</string>
+
+    <!-- Network -->
+    <string name="privacy_section_network">Network</string>
+    <string name="privacy_internet">Internet mode</string>
+    <string name="privacy_internet_offline_fixed">Offline (fixed)</string>
+    <string name="privacy_internet_offline_fixed_why">This build does not contain the Android INTERNET permission, so the operating system blocks every network connection. It cannot be turned on from inside the app.</string>
+    <string name="privacy_internet_offline">Offline</string>
+    <string name="privacy_internet_online">Online</string>
+    <string name="privacy_internet_local">Local network only</string>
+    <string name="privacy_internet_online_why">The network is off until you choose a mode in Me → Data &amp; network. Every request is logged below.</string>
+    <string name="privacy_external">External connections</string>
+    <string name="privacy_external_none_possible">None possible in this build</string>
+    <string name="privacy_external_none_yet">None made since the app started</string>
+    <string name="privacy_external_entry">%1$s · %2$s · %3$s · %4$s</string>
+    <string name="privacy_allowed">allowed</string>
+    <string name="privacy_refused">refused</string>
+    <string name="privacy_last_request">Last network request</string>
+    <string name="privacy_none">None</string>
+
+    <!-- Band -->
+    <string name="privacy_section_band">Band</string>
+    <string name="privacy_bluetooth">Bluetooth</string>
+    <string name="privacy_bt_unsupported">Not supported on this phone</string>
+    <string name="privacy_bt_off">Off</string>
+    <string name="privacy_bt_permission">Permission needed</string>
+    <string name="privacy_bt_ready">Ready</string>
+    <string name="privacy_connected_device">Connected device</string>
+    <string name="privacy_battery">Battery</string>
+    <string name="privacy_battery_value">%1$d%%</string>
+    <string name="privacy_unknown">Unknown</string>
+    <string name="privacy_last_sync">Last sync</string>
+    <string name="privacy_never">Never</string>
+
+    <!-- Local data -->
+    <string name="privacy_section_database">Local data</string>
+    <string name="privacy_db_status">Database</string>
+    <string name="privacy_db_encrypted">Encrypted (SQLCipher, key in the Android Keystore)</string>
+    <string name="privacy_db_unencrypted">Not encrypted</string>
+    <string name="privacy_db_unavailable">Unavailable</string>
+    <string name="privacy_db_size">Size on disk</string>
+    <string name="privacy_db_size_unavailable">Unavailable</string>
+    <string name="privacy_records">Records stored</string>
+    <string name="privacy_records_unavailable">Record counts are unavailable</string>
+    <string name="privacy_records_demo">%1$s of these are demo data.</string>
+    <string name="privacy_rec_steps">Step samples</string>
+    <string name="privacy_rec_hr">Heart rate samples</string>
+    <string name="privacy_rec_spo2">Blood oxygen samples</string>
+    <string name="privacy_rec_stress">Stress samples</string>
+    <string name="privacy_rec_sleep">Sleep sessions</string>
+    <string name="privacy_rec_workouts">Workouts</string>
+    <string name="privacy_rec_devices">Paired devices</string>
+    <string name="privacy_storage">Storage location</string>
+    <string name="privacy_storage_body">Internal app storage, private to OpenBand and not readable by other apps. Exports and backups are written only to the place you pick.</string>
+
+    <!-- Permissions -->
+    <string name="privacy_section_permissions">Permissions</string>
+    <string name="privacy_perm_nearby">Nearby devices (Bluetooth)</string>
+    <string name="privacy_perm_nearby_why">Needed to find and talk to your band.</string>
+    <string name="privacy_perm_location">Location (Android 11 and older)</string>
+    <string name="privacy_perm_location_why">Android requires it for Bluetooth scanning on old versions. The app never reads your position.</string>
+    <string name="privacy_perm_notifications">Notifications</string>
+    <string name="privacy_perm_notifications_why">Needed for the sync status notification.</string>
+    <string name="privacy_granted">Granted</string>
+    <string name="privacy_denied">Denied</string>
+    <string name="privacy_open_settings">App settings</string>
+    <string name="privacy_open_settings_for">Open app settings for %1$s</string>
+    <string name="privacy_perm_none">This version of Android needs no runtime permissions for the features in this app.</string>
+
+    <!-- Backup -->
+    <string name="privacy_section_backup">Backup</string>
+    <string name="privacy_backup_manual">Last manual backup</string>
+    <string name="privacy_backup_auto">Last automatic backup</string>
+    <string name="privacy_backup_auto_state">Automatic backup</string>
+    <string name="privacy_backup_auto_off">Off</string>
+    <string name="privacy_backup_auto_on">On</string>
+    <string name="privacy_backup_never">Never</string>
+    <string name="privacy_backup_status_failed">Last attempt failed</string>
+    <string name="privacy_backup_status_folder">Backup folder is not available</string>
+    <string name="privacy_backup_status_key">Backup key is missing</string>
+    <string name="privacy_backup_unavailable">Not available</string>
+
+    <!-- Configuration -->
+    <string name="privacy_section_config">Privacy configuration</string>
+    <string name="privacy_account">Account</string>
+    <string name="privacy_account_value">None. No sign-in exists.</string>
+    <string name="privacy_ads">Ads</string>
+    <string name="privacy_ads_value">None</string>
+    <string name="privacy_analytics">Analytics</string>
+    <string name="privacy_analytics_value">None</string>
+    <string name="privacy_telemetry">Telemetry and crash reports</string>
+    <string name="privacy_telemetry_value">None</string>
+    <string name="privacy_cloud_backup">Cloud backup</string>
+    <string name="privacy_cloud_backup_value">Disabled by the app manifest</string>
+</resources>

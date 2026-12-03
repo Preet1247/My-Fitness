@@ -23,10 +23,6 @@ import org.junit.runner.RunWith
 import org.openband.companion.core.database.DemoDataGenerator
 import org.openband.companion.core.database.UserProfile
 import org.openband.companion.core.designsystem.OpenBandTheme
-import org.openband.companion.core.privacy.BluetoothStatus
-import org.openband.companion.core.privacy.DatabaseStatus
-import org.openband.companion.core.privacy.PrivacyStatus
-import org.openband.companion.feature.dashboard.PrivacyDashboardScreen
 import org.openband.companion.feature.devices.DeviceHomeScreen
 import org.openband.companion.feature.devices.DeviceHomeUi
 import org.openband.companion.feature.health.Environment
@@ -35,20 +31,17 @@ import org.openband.companion.feature.health.Metric
 import org.openband.companion.feature.health.Period
 import org.openband.companion.feature.health.PeriodSelection
 import org.openband.companion.feature.health.detailUi
-import org.openband.companion.feature.health.todayUi
 import org.openband.companion.feature.health.workoutDetailUi
 import org.openband.companion.feature.health.workoutListUi
-import org.openband.companion.feature.health.ui.HealthScreen
 import org.openband.companion.feature.health.ui.MetricDetailContent
 import org.openband.companion.feature.health.ui.WorkoutDetailScreen
 import org.openband.companion.feature.health.ui.WorkoutScreen
-import org.openband.companion.feature.settings.MeScreen
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Renders the main screens with synthetic demo data (fixed clock, UTC) in light and dark themes at
+ * Renders the detail screens with synthetic demo data (Health / Me / Privacy live in ShellScreenshotTest) (fixed clock, UTC) in light and dark themes at
  * 1080x2400 / 420 dpi. Run `./gradlew :app:recordRoborazziOfflineDebug` to (re)write the PNGs under docs/screenshots (light and dark folders).
  * In a normal `test` run the screens are still composed (smoke test) but no files are written.
  */
@@ -87,7 +80,6 @@ class ScreenshotTest(private val dark: Boolean) {
         shoot(name) { MetricDetailContent(metric, ui, {}, {}, {}, {}, initialSelectedBar = selected) }
     }
 
-    @Test fun health() { val ui = get(todayUi(repo, env)); shoot("health") { HealthScreen(ui, "Offline", "No band synced yet", {}, {}) } }
     @Test fun heartRateDay() = detailShot("heart_rate_day", Metric.HEART_RATE, Period.DAY, selected = 150)
     @Test fun heartRateWeek() = detailShot("heart_rate_week", Metric.HEART_RATE, Period.WEEK, selected = 2)
     @Test fun sleepDay() = detailShot("sleep_day", Metric.SLEEP, Period.DAY, selected = 12)
@@ -106,11 +98,5 @@ class ScreenshotTest(private val dark: Boolean) {
 
     @Test fun deviceTabNotConnected() = shoot("device_tab_not_connected") {
         DeviceHomeScreen(DeviceHomeUi(null, false, null, "Never", "Not connected"), {}, {}, {}, {})
-    }
-
-    @Test fun meTab() = shoot("me_tab") { MeScreen(profile, true, {}, {}, {}, {}, {}, {}, {}, {}) }
-
-    @Test fun privacy() = shoot("privacy") {
-        PrivacyDashboardScreen(PrivacyStatus(bluetooth = BluetoothStatus.READY, database = DatabaseStatus.ENCRYPTED), {})
     }
 }

@@ -82,6 +82,7 @@ class BackupViewModel(
             try {
                 val bytes = service.createWithPassword(password)
                 withContext(Dispatchers.IO) { (open() ?: error("cannot open")).use { it.write(bytes) } }
+                settings.recordManualBackup(System.currentTimeMillis())
                 say("Backup saved. Keep your password safe: without it the backup cannot be opened.")
             } catch (e: Exception) {
                 say("Backup failed (${e.javaClass.simpleName}). Nothing was changed.")
