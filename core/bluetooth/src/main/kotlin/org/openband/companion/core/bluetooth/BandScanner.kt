@@ -47,7 +47,13 @@ class BandScanner(context: Context, private val clockMs: () -> Long = System::cu
             override fun onScanFailed(errorCode: Int) { close(ScanException(scanFailureText(errorCode), errorCode)) }
         }
         // Short, user-started, foreground scan: low latency finds a band within seconds; the caller stops it after 20 s.
-        val settings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).setReportDelay(0).build()
+        val builder = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).setReportDelay(0)
+        // Bluetooth 5 extended advertising (Band 10/11 are BT 5.4): legacy-only scans never see it. Mi Fitness most likely
+        // scans with legacy=false too (DEVICE_DISCOVERY.md 1.6, INFERRED). Only where the chip supports it.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && adapter.isLeExtendedAdvertisingSupported) {
+            builder.setLegacy(false).setPhy(ScanSettings.PHY_LE_ALL_SUPPORTED)
+        }
+        val settings = builder.build()
         scanner.startScan(null, settings, callback)
         awaitClose { runCatching { scanner.stopScan(callback) } }
     }

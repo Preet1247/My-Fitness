@@ -1,8 +1,27 @@
 # Release notes
 
+## 0.5.0 (versionCode 5) — 2026-12-04 — Smart Band 10 / 11 discovery
+APK: `release/OpenBand-0.5.0-offline-debug.apk`. Still no INTERNET permission and no new permissions.
+Full report: `docs/BAND10_11_COMPATIBILITY.md`.
+- **Fixed: bands not appearing in Add device.** Causes found in 0.4: BLE-only scan (Band 10 is reported to use
+  Bluetooth Classic), a hardware filter requiring 0xFE95 in the UUID list (Mi Fitness itself uses no filter and reads
+  0xFE95 service data), legacy-only BLE scanning, and no model registry.
+- Discovery now runs a BLE scan (no filter, extended advertising where supported) and a Bluetooth Classic inquiry
+  together, for 20 s, only while the screen is open.
+- New model catalogue: Xiaomi Smart Band 10 and Smart Band 11 as separate entries with evidence, plus a generic
+  "unlisted Xiaomi band". Identification combines name, Xiaomi 0xFE95 service data (MiBeacon product id) and the
+  0xFE95 UUID, and shows which signals matched.
+- One entry per device (merged across BLE/Classic and scan responses); "Not advertising" marking; explanation for
+  Android's 5-scans-per-30-s limit and for every scan error code.
+- Add device redesign: band cards with model, chip, transport, product id, support summary; "Other Xiaomi devices";
+  collapsible "Other Bluetooth devices"; "Supported models" card with an 8-stage status per model; Scan again.
+- The system picker matches the same bands. Saved devices show their model and compatibility table.
+- **Not yet:** connecting Band 10 (Classic SPP link), authentication for either band, and any band data. See the report.
+- 35 new tests (24 identification/de-duplication, 5 view-model, 6 screenshots).
+
 ## 0.4.0 (versionCode 4) — 2026-12-03 — "major development upgrade"
 Debug build for interface testing. **Does not sync with the band yet** (see KNOWN_LIMITATIONS.md).
-APK: `release/OpenBand-0.4.0-offline-debug.apk` (SHA-256 in `release/SHA256SUMS.txt`). No INTERNET permission.
+APK: was `release/OpenBand-0.4.0-offline-debug.apk` (replaced by 0.5.0; still in git history). No INTERNET permission.
 
 ### New
 - **App shell:** edge-to-edge layout, navigation rail on tablets and landscape, screen transitions, splash screen,

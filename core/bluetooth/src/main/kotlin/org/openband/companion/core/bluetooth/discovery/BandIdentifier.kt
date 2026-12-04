@@ -17,6 +17,7 @@ enum class Confidence {
 /** Which independent signals matched; shown in the UI and diagnostics so identification is explainable. */
 enum class Signal(val label: String) {
     NAME_PATTERN("model name"),
+    PRODUCT_ID("Xiaomi product id"),
     SERVICE_UUID_FE95("Xiaomi service 0xFE95 advertised"),
     SERVICE_DATA_FE95("Xiaomi service data 0xFE95"),
     XIAOMI_MANUFACTURER("Xiaomi manufacturer data"),
@@ -26,6 +27,8 @@ data class Identification(
     val model: BandModel?,
     val confidence: Confidence,
     val signals: Set<Signal>,
+    /** Decoded 0xFE95 service-data frame, if the device sent one. */
+    val beacon: MiBeacon? = null,
 ) {
     /** Shown in the main "Nearby bands" list with an Add button. */
     val isCandidate: Boolean get() = confidence >= Confidence.LIKELY
@@ -47,12 +50,20 @@ class BandIdentifier(private val catalog: List<BandModel> = BandCatalog.models) 
         if (ad.serviceData.keys.any { it == XIAOMI_SERVICE }) signals += Signal.SERVICE_DATA_FE95
         if (ad.manufacturerData.keys.any { it in XIAOMI_COMPANY_IDS }) signals += Signal.XIAOMI_MANUFACTURER
 
-        val name = ad.name?.trim().orEmpty()
-        val model = if (name.isEmpty()) null else catalog.firstOrNull { m -> m.matchesName(name) }
-        if (model != null) signals += Signal.NAME_PATTERN
+        val beacon = ad.serviceData[XIAOMI_SERVICE]?.let(MiBeacon::parse)
+        // Mi Fitness identifies bands by product id (DEVICE_DISCOVERY.md); that is the strongest single signal.
+        val byProduct = beacon?.let { b -> catalog.firstOrNull { b.productId in it.productIds } }
+        if (byProduct != null) signals += Signal.PRODUCT_ID
 
-        val xiaomiSignal = signals.any { it != Signal.NAME_PATTERN }
+        val name = ad.name?.trim().orEmpty()
+        val byName = if (name.isEmpty()) null else catalog.firstOrNull { m -> m.matchesName(name) }
+        if (byName != null) signals += Signal.NAME_PATTERN
+        // A specific product-id match wins over a generic name match.
+        val model = byProduct ?: byName
+
+        val xiaomiSignal = signals.any { it != Signal.NAME_PATTERN && it != Signal.PRODUCT_ID }
         val confidence = when {
+            byProduct != null -> Confidence.CONFIRMED
             model != null && xiaomiSignal -> Confidence.CONFIRMED
             model != null -> Confidence.LIKELY
             // Pre-0.5 behaviour kept: the wearable service in the UUID list is treated as a band of unknown model.
@@ -60,7 +71,7 @@ class BandIdentifier(private val catalog: List<BandModel> = BandCatalog.models) 
             xiaomiSignal -> Confidence.POSSIBLE
             else -> Confidence.NONE
         }
-        return if (confidence == Confidence.NONE) Identification.NONE else Identification(model, confidence, signals)
+        return if (confidence == Confidence.NONE) Identification.NONE else Identification(model, confidence, signals, beacon)
     }
 
     companion object {
@@ -68,8 +79,8 @@ class BandIdentifier(private val catalog: List<BandModel> = BandCatalog.models) 
         val XIAOMI_SERVICE: UUID = UUID.fromString("0000fe95-0000-1000-8000-00805f9b34fb")
 
         /**
-         * Bluetooth SIG company identifiers assigned to Xiaomi: 0x038F "Xiaomi Inc." (public SIG assigned-numbers list).
-         * Used only as a supporting signal, never alone, to pick a model.
+         * Bluetooth SIG company identifier 0x038F, Xiaomi (public SIG assigned-numbers list, INFERRED from memory).
+         * Mi Fitness does NOT use it for bands (DEVICE_DISCOVERY.md 2.7); kept only as a weak supporting signal.
          */
         val XIAOMI_COMPANY_IDS: Set<Int> = setOf(0x038F)
     }

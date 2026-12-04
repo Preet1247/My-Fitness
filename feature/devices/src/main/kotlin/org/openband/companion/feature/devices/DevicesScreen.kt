@@ -246,6 +246,17 @@ private fun BandRow(d: DiscoveredDevice, saved: Boolean, canSave: Boolean, enabl
             "Matched: " + id.signals.joinToString(", ") { it.label } + " · via " + d.transports.sortedBy { it.ordinal }.joinToString(" + ") { it.label },
             Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        id.beacon?.let { b ->
+            Text(
+                "Xiaomi product id 0x%04X".format(b.productId) + if (b.bondNew) " · in pairing mode" else "",
+                Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (b.boundElsewhere) Text(
+                "This band reports that it is already bound to an account. The official app would hide it; pairing a new app " +
+                    "normally needs the band in pairing mode. OpenBand does not change the existing binding.",
+                Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.health.warning,
+            )
+        }
         Text(
             supportSummary(id.model), Modifier.padding(top = 2.dp),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -272,7 +283,8 @@ private fun OtherRow(d: DiscoveredDevice) {
         Column(Modifier.weight(1f)) {
             Text(d.name ?: "Unnamed device", style = MaterialTheme.typography.bodyLarge)
             Text(
-                "${maskAddressLast4(d.address)} · " + if (d.identification.signals.isEmpty()) "not a supported band" else d.identification.signals.joinToString(", ") { it.label },
+                "${maskAddressLast4(d.address)} · " + (if (d.identification.signals.isEmpty()) "not a supported band" else d.identification.signals.joinToString(", ") { it.label }) +
+                    (d.identification.beacon?.let { " · product id 0x%04X".format(it.productId) } ?: ""),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

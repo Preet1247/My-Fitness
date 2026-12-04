@@ -14,12 +14,16 @@ Without a band, the cause cannot be confirmed by capture. These are the defects 
    for Band 10 (INFERRED).
 2. **Strict hardware filter: 0xFE95 had to be in the advertisement's service-UUID list** (VERIFIED in our code: 0.4
    `BandScanner.scan`, `CompanionAssociation.buildRequest`). Android's `ScanFilter.setServiceUuid` ignores 0xFE95 sent
-   as service data and name-only advertisements. Gadgetbridge also builds its BLE scan filter from the 0xFE95 family
-   (VERIFIED, Band 8 code), so BLE bands probably do list it. This is therefore a **possible** cause (INFERRED), most
-   relevant to Band 11, whose advertisement is UNKNOWN. It is removed regardless: identification now happens in software.
-3. **No model registry** (VERIFIED in our code): a found device had no model, so "Xiaomi Smart Band 10/11" could
+   as service data. The official app scans with **no filter** and identifies Xiaomi bands by the 0xFE95 **service-data**
+   frame (MiBeacon product id) (VERIFIED by static REA of Mi Fitness 9.8.348i, DEVICE_DISCOVERY.md 1.5-3). So a band
+   that only sends service data was found by Mi Fitness and invisible to OpenBand. Whether Band 10/11 also list 0xFE95
+   as a UUID is UNKNOWN (Gadgetbridge's BLE filter uses the 0xFE95 family, so some bands probably do).
+3. **Legacy-only BLE scan** (VERIFIED in our code: default `ScanSettings`). Android then reports only legacy
+   advertising. Band 10 and 11 are Bluetooth 5.4 (OBSERVED, product sources), and Mi Fitness most likely scans with
+   `legacy=false` (INFERRED, DEVICE_DISCOVERY.md 1.6). A band using extended advertising would be invisible.
+4. **No model registry** (VERIFIED in our code): a found device had no model, so "Xiaomi Smart Band 10/11" could
    never be shown, and any name variant was unexplained.
-4. **Band busy with Mi Fitness** (INFERRED, common Bluetooth behaviour): a band connected to another app usually
+5. **Band busy with Mi Fitness** (INFERRED, common Bluetooth behaviour): a band connected to another app usually
    stops advertising, so no scanner sees it. The Add device screen and troubleshooting now say so.
 
 Not the cause: permissions. Android 12+ `BLUETOOTH_SCAN` (`neverForLocation`) and `BLUETOOTH_CONNECT`, and location
@@ -27,7 +31,8 @@ on Android 11 and older, were already correct (VERIFIED, merged manifest).
 
 ## 2. What changed
 **Scanning (`core/bluetooth`)**
-- `BandScanner`: **no hardware filter**, `SCAN_MODE_LOW_LATENCY`, only while Add device is open, stopped after 20 s.
+- `BandScanner`: **no hardware filter** (as Mi Fitness), `SCAN_MODE_LOW_LATENCY`, Bluetooth 5 extended advertising
+  accepted (`setLegacy(false)`, all PHYs) where the phone supports it, only while Add device is open, stopped after 20 s.
   It copies every AD field (name, UUID list, service data, manufacturer data, connectable) into a pure `Advertisement`.
 - `ClassicDiscovery` (new): Bluetooth Classic inquiry over the same 20 s window; read-only (no connect, no bond).
 - `CombinedDiscovery`: runs both at once; one transport failing does not stop the other.
@@ -38,8 +43,11 @@ on Android 11 and older, were already correct (VERIFIED, merged manifest).
 **Identification (`core/bluetooth/discovery`, pure Kotlin, unit-tested)**
 - `BandCatalog`: one entry per model (Band 10, Band 11, plus a generic "Xiaomi band (unlisted model)"), each with
   name patterns, protocol family, evidence and an 8-stage support table. **To add a model, add one catalogue entry.**
-- `BandIdentifier`: independent signals (model name, 0xFE95 UUID list, 0xFE95 service data, Xiaomi company id
-  0x038F) combine into a confidence: CONFIRMED (name and Xiaomi data agree), LIKELY, POSSIBLE (Xiaomi data only:
+- `MiBeacon`: decodes the 0xFE95 service-data frame (product id, frame counter, bondNew/registered/encrypted flags)
+  using the layout verified in Mi Fitness. A band reporting "registered without bondNew" (which Mi Fitness hides) is
+  still listed, with an explanation.
+- `BandIdentifier`: independent signals (MiBeacon product id, model name, 0xFE95 UUID list, 0xFE95 service data,
+  and Xiaomi company id 0x038F, which Mi Fitness itself does not use) combine into a confidence: CONFIRMED (name and Xiaomi data agree), LIKELY, POSSIBLE (Xiaomi data only:
   listed under "Other Xiaomi devices", never offered as a band) or NONE.
 - `DiscoveryAggregator`: one entry per address (case-insensitive), so there are no duplicates. A dual-mode band seen
   on BLE and Classic is one entry. The name from a scan response is merged, RSSI is smoothed, and a device silent
@@ -81,7 +89,10 @@ logic; they are not evidence that a real band advertises that way.
   on hardware.
 - **Band 11 transport and identifiers** rest on a single third-party source; upstream sources (codeberg.org,
   gadgetbridge.org) were BLOCKED from this environment.
-- The Mi Fitness APK we analysed (9.8.348i) predates Band 11; see DEVICE_DISCOVERY.md for what it does contain.
+- **Product ids:** Mi Fitness identifies bands by MiBeacon product id, but the ids of Band 10 and 11 are UNKNOWN:
+  9.8.348i contains no Band 8/9/10/11 identifier, and ids come from Xiaomi's cloud catalogue. The catalogue's
+  `productIds` stay empty until a capture shows them; the app displays the product id it sees, so your screenshot
+  can supply it.
 - **Android 12+ `neverForLocation`:** Android may filter some *beacon-format* advertisements for apps that declare
   it (INFERRED from Android documentation). If a band is missing only on Android 12+ but found on Android 11, this
   flag is the first suspect.
@@ -91,7 +102,8 @@ logic; they are not evidence that a real band advertises that way.
 2. Charge the band and turn its screen on. Temporarily force-stop Mi Fitness (Settings → Apps → Mi Fitness →
    Force stop). This does not change Mi Fitness or its data.
 3. Open OpenBand → Device → Add device → Scan for bands, and allow Nearby devices.
-4. Expected: "Xiaomi Smart Band 10" or "11" in "Bands found", with a chip and "via Bluetooth LE/Classic".
+4. Expected: "Xiaomi Smart Band 10" or "11" in "Bands found", with a chip, "via Bluetooth LE/Classic" and, if the
+   band sends it, "Xiaomi product id 0x…". That id is exactly what is needed to add product-id matching.
 5. If it is not there, open "Show other Bluetooth devices" and look for the band's name. Please report: the exact
    name shown, whether it says LE or Classic, your Android version, and a screenshot. Only the last two address
    octets are shown, so the screenshot is safe to share.

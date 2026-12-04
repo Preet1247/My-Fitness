@@ -175,4 +175,41 @@ class DiscoveryTest {
         assertEquals("XX:XX:XX:XX:EE:01", ad("x").maskedAddress)
         assertFalse(ad("x").toString().contains("AA:BB"))
     }
+
+    // ---------- MiBeacon frame (layout from DEVICE_DISCOVERY.md, payload without the UUID bytes) ----------
+
+    @Test fun miBeaconFrameControlAndProductIdAreDecoded() {
+        // FC low 0x34 = bondNew(bit2) + withMac(bit4) + withCapability(bit5); FC high 0x51 = registered(bit0), version 5
+        val b = MiBeacon.parse(byteArrayOf(0x34, 0x51, 0x34, 0x12, 0x07))!!
+        assertEquals(0x1234, b.productId)
+        assertEquals(7, b.frameCounter)
+        assertEquals(5, b.version)
+        assertTrue(b.bondNew); assertTrue(b.registered); assertTrue(b.hasMac); assertTrue(b.hasCapability)
+        assertFalse(b.encrypted)
+        assertFalse(b.boundElsewhere) // registered but announcing a new bond: Mi Fitness shows it
+    }
+
+    @Test fun registeredWithoutBondNewIsBoundElsewhere() {
+        val b = MiBeacon.parse(byteArrayOf(0x00, 0x01, 0x01, 0x00, 0x00))!!
+        assertTrue(b.boundElsewhere)
+    }
+
+    @Test fun shortOrMissingFramesAreIgnored() {
+        assertNull(MiBeacon.parse(null))
+        assertNull(MiBeacon.parse(byteArrayOf(1, 2, 3, 4)))
+    }
+
+    @Test fun productIdIdentifiesAModelWithoutAName() {
+        // Synthetic catalogue entry: real Band 10/11 product ids are UNKNOWN and deliberately absent from BandCatalog.
+        val test = BandCatalog.BAND_11.copy(id = "test", productIds = setOf(0x1234))
+        val r = BandIdentifier(listOf(test)).identify(ad(null, data = mapOf(fe95 to byteArrayOf(0x00, 0x00, 0x34, 0x12, 0x00))))
+        assertEquals(test, r.model)
+        assertEquals(Confidence.CONFIRMED, r.confidence)
+        assertTrue(Signal.PRODUCT_ID in r.signals)
+        assertEquals(0x1234, r.beacon!!.productId)
+    }
+
+    @Test fun catalogueHasNoInventedProductIds() {
+        BandCatalog.models.forEach { assertTrue("${it.id}: product ids must come from a capture", it.productIds.isEmpty()) }
+    }
 }

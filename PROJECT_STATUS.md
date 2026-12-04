@@ -121,3 +121,11 @@ Shared brief: `docs/REA/WORKER_BRIEF.md`. | Feature tracing | Sonnet | Phase 2 p
   RELEASE_NOTES, ROADMAP, KNOWN_LIMITATIONS, TEST_RESULTS.
 - Not verified: real device install/run (no device/KVM), anything involving the band.
 - Next: user tests the APK; HCI snoop capture to unblock band sync (ROADMAP.md).
+
+## Milestone 0.5.0 — Smart Band 10/11 discovery (2026-12-04)
+- Workers: public research (docs/REA/BAND10_11_PUBLIC_RESEARCH.md) and static REA of Mi Fitness discovery
+  (docs/REA/FEATURE_INVESTIGATION/DEVICE_DISCOVERY.md: no scan filter, MiBeacon 0xFE95 service-data product id).
+- Root causes and fix: docs/BAND10_11_COMPATIBILITY.md. Unfiltered BLE scan (extended advertising where supported) and
+  Bluetooth Classic inquiry, `BandCatalog`/`BandIdentifier`/`MiBeacon`/`DiscoveryAggregator`, new Add device UI.
+- 396 tests / 0 failures; release/OpenBand-0.5.0-offline-debug.apk.
+- Blocked: hardware confirmation, Band 10/11 product ids, Band 11 transport, authentication key or local bind.

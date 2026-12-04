@@ -51,6 +51,7 @@ What the replacement app itself does today, independent of the band protocol wor
 | Analytics: records, goals/streaks, calendar, search | Implemented | Uses stored data only |
 | Workouts: history, filters, statistics, CSV/JSON export | Implemented; GPX/TCX hidden until routes exist | Sport/route formats UNKNOWN |
 | Device: scan, connect, saved profiles, auto-reconnect, diagnostics | Implemented (not hardware-tested) | Auth/sync disabled until verified |
+| Smart Band 10 / 11 discovery and identification (0.5.0) | Implemented: BLE + Classic, model catalogue | Connection/auth: see BAND10_11_COMPATIBILITY.md |
 | Notifications: allow list, quiet hours, keywords | Settings implemented | Forwarding BLOCKED (payload UNKNOWN) |
 | Backup/restore (encrypted `.obk`), JSON/CSV export, delete all | Implemented | — |
 | Privacy centre, offline-only flavour, network gateway | Implemented | — |

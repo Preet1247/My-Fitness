@@ -6,7 +6,7 @@ Sources: REA `search_android_classes` ev_d5a54132404b809a5d57713d11ed2045be49485
 
 ## 1. Discovery / scan / bind entry
 - UI/entry: bind activities by device generation (strings `/device/activity/bind_bt|bind_eco|bind_huami|bind_local|bind_wear_os|bind_third_party_nfc`, i.e. ARouter-style route paths, VERIFIED strings). Classic scan helper `no.nordicsemi.android.support.v18.scanner` (ScannerService in manifest, VERIFIED per DEPENDENCY_MAP). Permissions BLUETOOTH_SCAN/CONNECT, ACCESS_FINE_LOCATION (VERIFIED manifest).
-- Scan filter: GATT service 0xFE95 (VERIFIED, BLE_PROTOCOL s2). Exact scan filter/advertisement parsing: UNKNOWN (not traced).
+- Scan filter: **none**. The Add-device scan passes a null filter list and identifies devices in software, bands by the 0xFE95 *service-data* MiBeacon product id (VERIFIED, superseding the earlier "filter on 0xFE95" entry; see DEVICE_DISCOVERY.md 1.5-4.1). 0xFE95 is the GATT service once connected (BLE_PROTOCOL s2).
 - Cloud touch: `/device/manager/scan`, `/v2/device/ble_secure_bind`, `/v2/device/ble_standard_bind`, `/v2/device/bledevice_info`, `/v2/user/get_bindkey`, `/v2/product/category_v2|v3`, `/v2/productconfig/single_pull` (VERIFIED strings, NETWORK_ANALYSIS s2). Product catalogue also shipped offline in `assets/config/product_zh_cn.json` (VERIFIED). Which of these the Band 11 bind flow requires: UNKNOWN (see AUTH_AND_PAIRING.md).
 - Binders: `WearBinderV1/V2`, `LocalWearBinderV2`, `PSKWearBinderV2` use type 1 (u40); auth out of scope here.
 - Verdict: **Xiaomi-cloud-required for the stock flow (account + bind key)**; the BLE scan itself is BLE-only. `LocalWearBinderV2` (name only) suggests a local-bind variant: UNKNOWN whether usable without account.

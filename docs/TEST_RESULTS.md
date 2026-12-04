@@ -26,3 +26,14 @@
 | Screenshot review (PM) | found and fixed: chart tooltip covering y-axis labels; heart-rate range headline showed resting estimate above a daily-average chart |
 | Device / emulator | NOT RUN: no KVM, no attached phone. User to verify install and UI on their phone |
 | Band | BLOCKED: no band at hand; sync/auth disabled |
+
+## 0.5.0 Band 10/11 discovery (2026-12-04)
+| Item | Value |
+|---|---|
+| `./gradlew test assembleOfflineDebug assembleOnlineDebug assembleOfflineRelease` | PASS, 168 s |
+| Tests | 396 distinct (692 executions), **0 failures** |
+| New | `DiscoveryTest` (24: Band 10/11 name, Classic, confidence, no cross-match, generic fallback, non-bands, MiBeacon decode, product-id match, no invented ids, de-dup, scan-response merge, dual-mode, stale, sort, rate limit, catalogue honesty, address masking); `DevicesViewModelTest` (5: listing, auto-stop message, permission error, throttle, rescan); 6 new device screenshots |
+| `aapt2` offline debug | 0.5.0 (5); permissions unchanged from 0.4.0; **no INTERNET** |
+| `apksigner` | v2 verifies, same debug cert as 0.3/0.4 |
+| Android versions | Code paths for API 26-35 compile and are unit-tested; NOT run on any device (no emulator/KVM, no phone attached) |
+| Hardware | NOT TESTED: no Band 10/11 available. Fake advertisements in tests verify app logic only |

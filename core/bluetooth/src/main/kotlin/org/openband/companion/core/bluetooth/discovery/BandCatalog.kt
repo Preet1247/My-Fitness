@@ -35,6 +35,7 @@ object BandCatalog {
             "Name `Xiaomi Smart Band 10 XXXX` (4 hex): OBSERVED in two independent Gadgetbridge forks (MiBand10Coordinator); upstream source BLOCKED from this environment.",
             "Transport Bluetooth Classic SPP (0x1101): OBSERVED (forks, user issue). Not seen on hardware by OpenBand.",
             "Model numbers M2459B1 / M2457B1: each seen in one source only (INFERRED).",
+            "MiBeacon product id: UNKNOWN (not in Mi Fitness 9.8.348i; ids come from Xiaomi's cloud catalogue).",
         ),
         stages = listOf(
             StageStatus(Stage.DISCOVERY, Support.IMPLEMENTED_UNVERIFIED, DISCOVERY_NOTE),
@@ -57,6 +58,7 @@ object BandCatalog {
             "Name `Xiaomi Smart Band 11 XXXX`: OBSERVED in one third-party Gadgetbridge fork and its README (a real band's broadcast). Upstream regex UNKNOWN.",
             "Transport (BLE V2 or Classic SPP): UNKNOWN. Not assumed to match Band 10.",
             "Model numbers M2617B1 (NFC, regulator listings) / M2616B1 (rumoured): INFERRED.",
+            "MiBeacon product id: UNKNOWN (no Band 11 identifier in Mi Fitness 9.8.348i).",
         ),
         stages = listOf(
             StageStatus(Stage.DISCOVERY, Support.IMPLEMENTED_UNVERIFIED, DISCOVERY_NOTE),

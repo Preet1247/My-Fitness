@@ -47,6 +47,8 @@ data class BandModel(
     val family: ProtocolFamily,
     val namePatterns: List<Regex>,
     val evidence: List<String>,
+    /** MiBeacon product ids (0xFE95 service data). Empty until VERIFIED from a capture of this model. */
+    val productIds: Set<Int> = emptySet(),
     val stages: List<StageStatus>,
 ) {
     fun matchesName(name: String): Boolean = namePatterns.any { it.matches(name) }
