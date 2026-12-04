@@ -41,11 +41,11 @@ object BandCatalog {
             "Reconnect authentication (nonce exchange) made no server call: OBSERVED. Model M2459B1, firmware 3.2.7, model id miwear.watch.o66gl: OBSERVED.",
         ),
         stages = listOf(
-            StageStatus(Stage.DISCOVERY, Support.IMPLEMENTED_UNVERIFIED, DISCOVERY_NOTE),
-            StageStatus(Stage.IDENTIFICATION, Support.IMPLEMENTED_UNVERIFIED, "Name pattern VERIFIED in a capture; OpenBand's matching not yet run against a real band."),
+            StageStatus(Stage.DISCOVERY, Support.SUPPORTED, "Found by OpenBand's Add device scan, confirmed on a real Band 10 (user test, 0.7.x)."),
+            StageStatus(Stage.IDENTIFICATION, Support.SUPPORTED, "Recognised as Smart Band 10 by its name, confirmed on a real Band 10 (user test); name pattern also VERIFIED in a capture."),
             StageStatus(
-                Stage.CONNECTION, Support.IMPLEMENTED_UNVERIFIED,
-                "OpenBand's read-only BLE link connected to a real Band 10 (user report, 0.7.0). Mi Fitness's own protocol " +
+                Stage.CONNECTION, Support.SUPPORTED,
+                "Read-only BLE link confirmed on a real Band 10 (user test, 0.7.0/0.7.1). Mi Fitness's own protocol " +
                     "runs over Bluetooth Classic SPP, which OpenBand does not open yet.",
             ),
             StageStatus(
@@ -54,9 +54,9 @@ object BandCatalog {
                     "reconnects need no server (observed); OpenBand's handshake is not enabled until tested on a band.",
             ),
             StageStatus(
-                Stage.DEVICE_INFO, Support.IMPLEMENTED_UNVERIFIED,
-                "OpenBand tries battery, model and firmware via the standard Bluetooth services. On the first real test (0.7.0) " +
-                    "no values came back; the connection log now records why (not listed, no answer, or refused).",
+                Stage.DEVICE_INFO, Support.PARTIAL,
+                "Battery level confirmed on a real Band 10 via the standard Bluetooth battery service (user test, 0.7.1). " +
+                    "Model and firmware were not returned; the connection log records why.",
             ),
             StageStatus(Stage.NOTIFICATIONS, Support.BLOCKED, "$NEEDS_AUTH Filter settings exist in the app; forwarding payload format UNKNOWN."),
             StageStatus(Stage.HEALTH_DATA, Support.BLOCKED, "$NEEDS_AUTH Health file layouts UNKNOWN for this model."),

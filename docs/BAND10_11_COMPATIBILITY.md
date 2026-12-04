@@ -71,12 +71,12 @@ on Android 11 and older, were already correct (VERIFIED, merged manifest).
 
 | Stage | Smart Band 10 | Smart Band 11 |
 |---|---|---|
-| Discovery | Implemented, not tested on hardware | Implemented, not tested on hardware |
+| Discovery | **Confirmed on a real band** (user test, 2026-12-05) | Implemented, not tested on hardware |
 | Identification | Name `Xiaomi Smart Band 10 XXXX` (4 hex). **VERIFIED** in your capture (2026-12-04) | Name `Xiaomi Smart Band 11 XXXX`. OBSERVED in one public fork and its README; upstream UNKNOWN |
 | Transport | Mi Fitness: Bluetooth Classic SPP 0x1101, RFCOMM channel 5 (**VERIFIED**); the band also offers BLE GATT incl. Battery/Device Info (**VERIFIED**) | UNKNOWN (BLE V2 or SPP); not assumed equal to Band 10 |
-| Connection | Read-only BLE link possible (services exist); SPP link not yet in OpenBand | **Partial**: read-only BLE GATT inspection, if the band exposes BLE |
+| Connection | Read-only BLE link **confirmed on a real band**; SPP link not yet in OpenBand | **Partial**: read-only BLE GATT inspection, if the band exposes BLE |
 | Authentication / pairing | **Blocked**: bind goes through Xiaomi's server (OBSERVED); needs your own key; reconnects are local (OBSERVED) | **Blocked** (same) |
-| Device info | 0.7.0 tries battery/model/firmware via standard Bluetooth services (untested) | Same, if the band offers them |
+| Device info | Battery level **confirmed on a real band** (standard Battery service); model/firmware not returned | Same, if the band offers them |
 | Notifications, health data, sync | Blocked by authentication | Blocked by authentication |
 
 "Implemented" means the code exists and is unit-tested with synthetic advertisements. Those tests check OpenBand's

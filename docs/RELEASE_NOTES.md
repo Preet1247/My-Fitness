@@ -1,5 +1,15 @@
 # Release notes
 
+## 0.7.2 (versionCode 9) — 2026-12-05 — first real reading from a Smart Band 10
+APK: `release/OpenBand-0.7.2-offline-debug.apk`. No new permissions.
+- **Confirmed on your Band 10 (user test of 0.7.1):** discovery, identification, the read-only Bluetooth link, and the
+  battery level (read from the band's standard Bluetooth battery service, no Xiaomi login involved). Firmware and model
+  were not returned.
+- Compatibility list: those stages now show "Supported"/"Partial"; "Battery level" capability shows "Verified" once a
+  real reading exists.
+- Fixed: long values squeezed the labels in the compatibility list to a few letters per line.
+- Battery card text and icon reflect real readings.
+
 ## 0.7.1 (versionCode 8) — 2026-12-04 — diagnostics for the battery/firmware read
 APK: `release/OpenBand-0.7.1-offline-debug.apk`. No new permissions.
 - First real-band result: OpenBand's read-only link connected to a Smart Band 10, but battery and firmware did not

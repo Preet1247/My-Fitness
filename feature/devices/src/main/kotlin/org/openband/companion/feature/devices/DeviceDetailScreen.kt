@@ -11,6 +11,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.BluetoothConnected
 import androidx.compose.material.icons.rounded.BluetoothDisabled
+import androidx.compose.material.icons.rounded.BatteryStd
 import androidx.compose.material.icons.rounded.BatteryUnknown
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ErrorOutline
@@ -163,7 +164,8 @@ fun DeviceDetailScreen(ui: DeviceDetailUi, actions: DeviceDetailActions, onBack:
                 )
             }
             Text(
-                "A capability is marked Verified only after it has been confirmed on your band. None have been yet.",
+                if (ui.capabilities.any { it.verified }) "A capability is marked Verified only after it has been confirmed on your band."
+                else "A capability is marked Verified only after it has been confirmed on your band. None have been yet.",
                 Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -188,11 +190,15 @@ fun DeviceDetailScreen(ui: DeviceDetailUi, actions: DeviceDetailActions, onBack:
         SectionHeader("Battery")
         OBCard(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.BatteryUnknown, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(
+                    if (ui.batteryKnown) Icons.Rounded.BatteryStd else Icons.Rounded.BatteryUnknown, null,
+                    tint = if (ui.batteryKnown) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Text(ui.batteryText, Modifier.padding(start = 12.dp), style = MaterialTheme.typography.titleMedium)
             }
             Text(
-                "Battery history appears here only from real readings, once reading it from the band is verified.",
+                if (ui.batteryKnown) "Latest reading from the band's standard Bluetooth battery service, taken when OpenBand connects."
+                else "Shown only from real readings, taken from the band's standard Bluetooth battery service when OpenBand connects.",
                 Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

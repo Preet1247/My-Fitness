@@ -58,3 +58,5 @@ The first bind attempt failed at the server (`confirmBind fail message = server 
 - Whether standard BLE reads work without a Xiaomi session. First test (OpenBand 0.7.0, user report): OpenBand's
   BLE link **connected** to the Band 10 (OBSERVED), but battery and firmware stayed empty (OBSERVED). Cause UNKNOWN:
   services not listed to OpenBand, no answer, or refused. 0.7.1 writes the outcome of each read to the connection log.
+  Second test (0.7.1, 2026-12-05): **battery level read successfully** from 0x180F/0x2A19 without any Xiaomi session
+  (VERIFIED by the user's screenshot); firmware/model still empty (cause in the connection log, not yet reported).

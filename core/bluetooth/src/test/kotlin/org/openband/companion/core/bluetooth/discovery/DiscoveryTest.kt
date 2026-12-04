@@ -162,8 +162,9 @@ class DiscoveryTest {
         assertEquals(listOf(BandCatalog.BAND_10, BandCatalog.BAND_11), BandCatalog.featured)
         BandCatalog.models.forEach { m ->
             assertEquals(Stage.entries.toSet(), m.stages.map { it.stage }.toSet())
-            // Nothing is SUPPORTED until confirmed on a real band (no hardware has been tested).
-            assertTrue("${m.id} must not claim hardware support", m.stages.none { it.support == Support.SUPPORTED })
+            // SUPPORTED is allowed only for a stage confirmed on a real band, and the note must say so.
+            assertTrue("${m.id} claims support without a hardware confirmation",
+                m.stages.filter { it.support == Support.SUPPORTED }.all { "confirmed on a real" in it.note })
             assertTrue(m.evidence.isNotEmpty())
             assertEquals(Support.BLOCKED, m.status(Stage.AUTHENTICATION).support)
         }

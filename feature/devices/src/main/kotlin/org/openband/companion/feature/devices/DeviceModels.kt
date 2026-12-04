@@ -131,6 +131,8 @@ data class DeviceDetailUi(
     val info: List<InfoRow>,
     val capabilities: List<CapabilityRow>,
     val batteryText: String,
+    /** True when [batteryText] is a real reading from the band. */
+    val batteryKnown: Boolean = false,
     val diagnostics: DiagnosticsUi,
     val log: List<LogRow>,
     /** Catalogued model of this band (null if not recognised): drives the compatibility section. */
@@ -182,8 +184,12 @@ fun buildDetailUi(
         canDisconnect = effective !is ConnectionState.Idle && effective !is ConnectionState.Disconnecting,
         autoReconnect = device.autoReconnect,
         info = info,
-        capabilities = capabilityRows(device),
+        capabilities = capabilityRows(device).map {
+            // A real battery reading from the band confirms that capability on this band.
+            if (it.title == Capability.BATTERY.title && batteryPercent != null) it.copy(verified = true) else it
+        },
         batteryText = batteryPercent?.let { "$it%" } ?: "Unknown (not read from band)",
+        batteryKnown = batteryPercent != null,
         diagnostics = diagnostics,
         log = log,
         model = BandCatalog.byId(device.model),

@@ -92,7 +92,7 @@ class DevicesScreenshotTest(private val dark: Boolean) {
     @Test @Config(qualifiers = "w411dp-h2900dp-420dpi")
     fun deviceDetailWithKey() = shoot("device_detail_key_stored") {
         DeviceDetailScreen(
-            buildDetailUi(device, connected, true, diagnostics(connected), null, log, NOW, KeyStatus.STORED, "3F9A0C"),
+            buildDetailUi(device.copy(model = "xiaomi-smart-band-10"), connected, true, diagnostics(connected), 77, log, NOW, KeyStatus.STORED, "3F9A0C"),
             DeviceDetailActions(), onBack = {},
         )
     }

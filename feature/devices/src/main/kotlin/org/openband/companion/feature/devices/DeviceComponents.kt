@@ -98,7 +98,11 @@ fun KeyValueRow(label: String, value: String, modifier: Modifier = Modifier, val
             if (dot != null) Box(Modifier.padding(end = 8.dp).size(8.dp).clip(CircleShape).background(dot))
             Text(label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.width(12.dp))
-            Text(value, style = MaterialTheme.typography.bodyMedium, color = valueColor, fontWeight = FontWeight.Medium)
+            // Long values share the width with the label instead of squeezing it to a few letters per line.
+            Text(
+                value, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyMedium, color = valueColor,
+                fontWeight = FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.End,
+            )
         }
         if (hint != null) Text(hint, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
