@@ -25,6 +25,8 @@ object BandCatalog {
         StageStatus(Stage.SYNC, Support.BLOCKED, "$NEEDS_AUTH Sync queue and storage are ready in the app."),
     )
 
+    private const val CAPTURE = "HCI snoop log of Mi Fitness with a Smart Band 10 (2026-12-04, BAND10_CAPTURE_2026-12-04.md)"
+
     val BAND_10 = BandModel(
         id = "xiaomi-smart-band-10",
         displayName = "Xiaomi Smart Band 10",
@@ -32,21 +34,34 @@ object BandCatalog {
         // Name followed by 4 hex characters; suffix optional in case a firmware omits it. "10 Pro" deliberately excluded.
         namePatterns = listOf(rx("Xiaomi Smart Band 10( [0-9A-F]{4})?")),
         evidence = listOf(
-            "Name `Xiaomi Smart Band 10 XXXX` (4 hex): OBSERVED in two independent Gadgetbridge forks (MiBand10Coordinator); upstream source BLOCKED from this environment.",
-            "Transport Bluetooth Classic SPP (0x1101): OBSERVED (forks, user issue). Not seen on hardware by OpenBand.",
-            "Model numbers M2459B1 / M2457B1: each seen in one source only (INFERRED).",
-            "MiBeacon product id: UNKNOWN (not in Mi Fitness 9.8.348i; ids come from Xiaomi's cloud catalogue).",
+            "Name `Xiaomi Smart Band 10 XXXX` (4 hex): VERIFIED ($CAPTURE: remote name and inquiry result).",
+            "Mi Fitness protocol over Bluetooth Classic SPP, UUID 0x1101, RFCOMM channel 5; A5A5 framing with CRC-16/ARC (184/184 packets): VERIFIED ($CAPTURE).",
+            "Also exposes BLE GATT services 0x180F battery, 0x180A device info, 0x180D heart rate, 0xFE95, 0xFDAB, 0x1812 HID: VERIFIED ($CAPTURE).",
+            "Pairing is server-assisted: Mi Fitness calls bind/hello, bind/ecdh and bind/bind on Xiaomi's servers during bind: OBSERVED (app log in the same bug report).",
+            "Reconnect authentication (nonce exchange) made no server call: OBSERVED. Model M2459B1, firmware 3.2.7, model id miwear.watch.o66gl: OBSERVED.",
         ),
         stages = listOf(
             StageStatus(Stage.DISCOVERY, Support.IMPLEMENTED_UNVERIFIED, DISCOVERY_NOTE),
-            StageStatus(Stage.IDENTIFICATION, Support.IMPLEMENTED_UNVERIFIED, "Advertised name pattern (OBSERVED in public projects); Xiaomi BLE data raises confidence when present."),
+            StageStatus(Stage.IDENTIFICATION, Support.IMPLEMENTED_UNVERIFIED, "Name pattern VERIFIED in a capture; OpenBand's matching not yet run against a real band."),
             StageStatus(
-                Stage.CONNECTION, Support.NOT_YET,
-                "Public projects talk to Band 10 over Bluetooth Classic SPP. OpenBand's link is BLE only; an SPP link needs bonding, " +
-                    "which is not added until the protocol is verified. 'Inspect services' only helps if the band also exposes BLE.",
+                Stage.CONNECTION, Support.IMPLEMENTED_UNVERIFIED,
+                "The band also offers BLE GATT (capture), so OpenBand's read-only BLE link can connect. Mi Fitness's own protocol " +
+                    "runs over Bluetooth Classic SPP, which OpenBand does not open yet.",
             ),
-            StageStatus(Stage.AUTHENTICATION, Support.BLOCKED, AUTH_NOTE),
-        ) + afterAuth(),
+            StageStatus(
+                Stage.AUTHENTICATION, Support.BLOCKED,
+                "Pairing needs Xiaomi's server (observed): the band key comes from your Xiaomi account. With your own key, later " +
+                    "reconnects need no server (observed); OpenBand's handshake is not enabled until tested on a band.",
+            ),
+            StageStatus(
+                Stage.DEVICE_INFO, Support.IMPLEMENTED_UNVERIFIED,
+                "Battery, model and firmware are read from the standard Bluetooth services when the band answers. The services " +
+                    "exist (capture); whether they answer without a Xiaomi session is not yet known.",
+            ),
+            StageStatus(Stage.NOTIFICATIONS, Support.BLOCKED, "$NEEDS_AUTH Filter settings exist in the app; forwarding payload format UNKNOWN."),
+            StageStatus(Stage.HEALTH_DATA, Support.BLOCKED, "$NEEDS_AUTH Health file layouts UNKNOWN for this model."),
+            StageStatus(Stage.SYNC, Support.BLOCKED, "$NEEDS_AUTH Sync queue and storage are ready in the app."),
+        ),
     )
 
     val BAND_11 = BandModel(

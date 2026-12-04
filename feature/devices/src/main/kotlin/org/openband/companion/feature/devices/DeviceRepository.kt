@@ -41,6 +41,12 @@ class DeviceRepository(private val db: AppDatabase, private val clockMs: () -> L
         if (protocolVersion != null) devices.setProtocolVersion(id, protocolVersion)
     }
 
+    /** Stores what the band reported through the standard Bluetooth services (battery history, firmware). */
+    suspend fun recordStandardInfo(id: String, info: org.openband.companion.core.bluetooth.StandardInfo) = withContext(Dispatchers.IO) {
+        info.firmware?.let { devices.setFirmware(id, it) }
+        info.batteryPercent?.let { if (it in 0..100) db.batteryDao().insert(BatteryReading(deviceId = id, timestampMs = clockMs(), percent = it, charging = null)) }
+    }
+
     suspend fun recordSyncCompleted(id: String, atMs: Long) = withContext(Dispatchers.IO) { devices.setLastSync(id, atMs) }
 
     /** Removes the profile and everything recorded for it. Does not touch the band or the Mi Fitness app. */

@@ -165,6 +165,17 @@ class ConnectionManager(
         result
     }
 
+    private suspend fun readStandardInfo(l: BandLink, queue: GattOpQueue, services: Set<Int>): StandardInfo {
+        suspend fun read(service: Int, ch: Int): ByteArray? = if (service !in services) null else try {
+            queue.run("read-std", timeouts.readMs) { l.readStandard(service, ch) }
+        } catch (e: OpTimeoutException) { null } catch (e: GattException) { null }
+        return StandardInfo(
+            batteryPercent = read(StandardGatt.BATTERY_SERVICE, StandardGatt.BATTERY_LEVEL)?.let(StandardGatt::parseBattery),
+            model = read(StandardGatt.DEVICE_INFO_SERVICE, StandardGatt.MODEL_NUMBER)?.let(StandardGatt::parseText),
+            firmware = read(StandardGatt.DEVICE_INFO_SERVICE, StandardGatt.FIRMWARE_REVISION)?.let(StandardGatt::parseText),
+        )
+    }
+
     private suspend fun runSession(address: String, scanFirst: Boolean): SessionEnd {
         var link: BandLink? = null
         val queue = GattOpQueue()
@@ -197,9 +208,12 @@ class ConnectionManager(
                 } catch (e: OpTimeoutException) { null } catch (e: GattException) { null }
             } else null
 
+            // Read-only: standard Battery / Device Information services, if offered. Every read is best effort.
+            val standard = readStandardInfo(l, queue, discovery.standardServices)
+
             setState(ConnectionState.Authenticating)
             val auth = authenticator.authenticate(l)
-            setState(ConnectionState.Connected(mtu = mtu, authStatus = auth, protocolVersion = version))
+            setState(ConnectionState.Connected(mtu = mtu, authStatus = auth, protocolVersion = version, standard = standard))
             reached = true
 
             val status = l.dropped.await()

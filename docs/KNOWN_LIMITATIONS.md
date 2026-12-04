@@ -1,8 +1,11 @@
-# Known limitations — OpenBand 0.6.0
+# Known limitations — OpenBand 0.7.0
 
 ## The band itself
 - **Smart Band 10 / 11:** discovery and identification are implemented but untested on real bands; Band 10's
   Bluetooth Classic link and authentication for both are not available (`docs/BAND10_11_COMPATIBILITY.md`).
+  Band 10 pairing goes through Xiaomi's servers (observed in your capture), so its key must come from your account.
+- Battery/model/firmware come from standard Bluetooth services only if the band answers them without a Xiaomi
+  session; if it refuses, these rows stay "not read".
 - **Cannot sync with a Smart Band 11 yet.** Scanning and connecting are implemented, but pairing/authentication and
   health-data sync are disabled. The bind mode the band uses (`verifyMode`), the protobuf fields and the health-file
   layouts are UNKNOWN until a Bluetooth HCI snoop capture of the official app is available. All health screens

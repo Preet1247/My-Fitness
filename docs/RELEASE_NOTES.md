@@ -1,5 +1,16 @@
 # Release notes
 
+## 0.7.0 (versionCode 7) — 2026-12-04 — Band 10 capture results, standard battery/firmware read
+APK: `release/OpenBand-0.7.0-offline-debug.apk`. No new permissions, still no INTERNET permission.
+- **Your Bluetooth log analysed** (`docs/REA/CAPTURES/BAND10_CAPTURE_2026-12-04.md`). Band 10: Mi Fitness uses
+  Bluetooth Classic SPP (channel 5) with the same packet format OpenBand already implements (checksum matched on 184 of
+  184 packets); pairing goes through Xiaomi's servers; reconnects do not.
+- **New, read-only:** on connect, OpenBand reads battery level, model and firmware from the band's standard Bluetooth
+  services when it offers them (Band 10 does, per the log). Real readings fill the device's battery history and the
+  Firmware row. The serial number is never read. Whether the band answers without a Xiaomi session is untested.
+- Band 10 catalogue entry updated with the capture evidence. 8 new tests (4 capture conformance, 2 connection,
+  2 parsing); 428 tests, 0 failures.
+
 ## 0.6.0 (versionCode 6) — 2026-12-04 — your own band key, stored offline
 APK: `release/OpenBand-0.6.0-offline-debug.apk`. Still no INTERNET permission and no new permissions.
 Full write-up: `docs/XIAOMI_ACCOUNT_AUTH.md`.

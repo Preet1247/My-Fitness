@@ -72,21 +72,20 @@ on Android 11 and older, were already correct (VERIFIED, merged manifest).
 | Stage | Smart Band 10 | Smart Band 11 |
 |---|---|---|
 | Discovery | Implemented, not tested on hardware | Implemented, not tested on hardware |
-| Identification | Name `Xiaomi Smart Band 10 XXXX` (4 hex). OBSERVED in two independent public forks | Name `Xiaomi Smart Band 11 XXXX`. OBSERVED in one public fork and its README; upstream UNKNOWN |
-| Transport | Bluetooth Classic SPP (OBSERVED) | UNKNOWN (BLE V2 or SPP); not assumed equal to Band 10 |
-| Connection | **Not supported yet**: OpenBand has no SPP link (it would need bonding) | **Partial**: read-only BLE GATT inspection, if the band exposes BLE |
-| Authentication / pairing | **Blocked**: needs the band's key from the Mi Fitness bind, or a verified local bind | **Blocked** (same) |
-| Device info, notifications, health data, sync | Blocked by authentication | Blocked by authentication |
+| Identification | Name `Xiaomi Smart Band 10 XXXX` (4 hex). **VERIFIED** in your capture (2026-12-04) | Name `Xiaomi Smart Band 11 XXXX`. OBSERVED in one public fork and its README; upstream UNKNOWN |
+| Transport | Mi Fitness: Bluetooth Classic SPP 0x1101, RFCOMM channel 5 (**VERIFIED**); the band also offers BLE GATT incl. Battery/Device Info (**VERIFIED**) | UNKNOWN (BLE V2 or SPP); not assumed equal to Band 10 |
+| Connection | Read-only BLE link possible (services exist); SPP link not yet in OpenBand | **Partial**: read-only BLE GATT inspection, if the band exposes BLE |
+| Authentication / pairing | **Blocked**: bind goes through Xiaomi's server (OBSERVED); needs your own key; reconnects are local (OBSERVED) | **Blocked** (same) |
+| Device info | 0.7.0 tries battery/model/firmware via standard Bluetooth services (untested) | Same, if the band offers them |
+| Notifications, health data, sync | Blocked by authentication | Blocked by authentication |
 
 "Implemented" means the code exists and is unit-tested with synthetic advertisements. Those tests check OpenBand's
 logic; they are not evidence that a real band advertises that way.
 
 ## 4. Remaining protocol limitations
-- **Authentication:** every public implementation needs a 16-byte key created when Mi Fitness binds the band
-  through the user's Xiaomi account (OBSERVED). Whether Band 10 or 11 supports the local ECDH bind seen in Mi
-  Fitness (`verifyMode` 2) is UNKNOWN. OpenBand does not bypass this.
-- **SPP transport** for Band 10 is not implemented: it would need bonding and SPP framing that has not been verified
-  on hardware.
+- **Authentication:** Band 10 binds through Xiaomi's server (capture, `docs/REA/CAPTURES/BAND10_CAPTURE_2026-12-04.md`),
+  so the key must come from the user's own account. Band 11 UNKNOWN. OpenBand does not bypass this.
+- **SPP transport** for Band 10: framing now VERIFIED against the capture, but OpenBand has no RFCOMM link yet.
 - **Band 11 transport and identifiers** rest on a single third-party source; upstream sources (codeberg.org,
   gadgetbridge.org) were BLOCKED from this environment.
 - **Product ids:** Mi Fitness identifies bands by MiBeacon product id, but the ids of Band 10 and 11 are UNKNOWN:

@@ -3,7 +3,12 @@ package org.openband.companion.core.bluetooth
 import kotlinx.coroutines.Deferred
 
 /** Result of service discovery, reduced to what OpenBand needs. */
-data class DiscoveryResult(val servicePresent: Boolean, val characteristics: Set<Int>)
+data class DiscoveryResult(
+    val servicePresent: Boolean,
+    val characteristics: Set<Int>,
+    /** 16-bit UUIDs of all primary services in the Bluetooth base range (e.g. 0x180F battery). */
+    val standardServices: Set<Int> = emptySet(),
+)
 
 /**
  * One GATT connection attempt to one band. Operations are suspending and must be called through
@@ -21,6 +26,12 @@ interface BandLink {
 
     /** Reads one characteristic of service 0xFE95 by its 16-bit id. Caller must pass the value through [InboundGuard]. */
     suspend fun readCharacteristic(shortUuid: Int): ByteArray
+
+    /**
+     * Reads a characteristic of a standard Bluetooth SIG service (see [StandardGatt]). Read-only. The default throws, so
+     * links that do not support it simply report nothing.
+     */
+    suspend fun readStandard(service: Int, characteristic: Int): ByteArray = throw GattException(-1, "not supported")
 
     /** Always safe to call, any number of times. Releases the GATT object ([refresh] clears Android's attribute cache first). */
     fun close(refresh: Boolean)

@@ -29,6 +29,11 @@ private class FakeLink(private val script: Script) : BandLink {
     override suspend fun discoverServices(): DiscoveryResult = script.discover(this)
     override suspend fun requestMtu(mtu: Int): Int = script.mtu(this, mtu)
     override suspend fun readCharacteristic(shortUuid: Int): ByteArray = script.read(this)
+    val standardReads = mutableListOf<Pair<Int, Int>>()
+    override suspend fun readStandard(service: Int, characteristic: Int): ByteArray {
+        standardReads += service to characteristic
+        return script.std(service, characteristic)
+    }
     override fun close(refresh: Boolean) { closeCount++; closedWithRefresh = closedWithRefresh || refresh }
     fun dropRemotely(status: Int) { _dropped.complete(status) }
 }
@@ -38,6 +43,7 @@ private class Script(
     val discover: suspend FakeLink.() -> DiscoveryResult = { DiscoveryResult(true, setOf(0x50, 0x5E, 0x5F)) },
     val mtu: suspend FakeLink.(Int) -> Int = { it },
     val read: suspend FakeLink.() -> ByteArray = { byteArrayOf(1, 2, 3, 4) },
+    val std: (Int, Int) -> ByteArray = { _, _ -> throw GattException(5) },
 )
 
 private class FakeFactory(private val next: () -> Script) : BandLinkFactory {
@@ -264,5 +270,29 @@ class ConnectionManagerTest {
         runCurrent()
         assertEquals(ErrorKind.PERMISSION_MISSING, (m.state.value as ConnectionState.Error).error.kind)
         assertEquals(0, factory.links.size)
+    }
+
+    @Test fun readsStandardBatteryAndDeviceInfoWhenOffered() = runTest {
+        val rig = Rig(backgroundScope, this, {
+            Script(
+                discover = { DiscoveryResult(true, setOf(0x50), setOf(0x1800, 0xFE95, 0x180F, 0x180A)) },
+                std = { _, c -> when (c) { 0x2A19 -> byteArrayOf(87); 0x2A24 -> "M2459B1".toByteArray(); 0x2A26 -> "3.2.7".toByteArray(); else -> throw GattException(1) } },
+            )
+        }, noJitter)
+        rig.manager.connect("AA:BB:CC:DD:EE:FF", autoReconnect = false)
+        runCurrent()
+        val s = rig.state as ConnectionState.Connected
+        assertEquals(StandardInfo(87, "M2459B1", "3.2.7"), s.standard)
+        assertTrue(s.readOnly)
+        assertFalse(rig.factory.links.single().standardReads.any { it.second == 0x2A25 }) // serial number never read
+    }
+
+    @Test fun standardReadFailuresAreNonFatalAndSkippedWhenServiceAbsent() = runTest {
+        val rig = Rig(backgroundScope, this, { Script(discover = { DiscoveryResult(true, setOf(0x50), setOf(0xFE95, 0x180F)) }) }, noJitter)
+        rig.manager.connect("AA:BB:CC:DD:EE:FF", autoReconnect = false)
+        runCurrent()
+        val s = rig.state as ConnectionState.Connected
+        assertTrue(s.standard.isEmpty)
+        assertEquals(listOf(0x180F to 0x2A19), rig.factory.links.single().standardReads)
     }
 }

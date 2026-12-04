@@ -99,6 +99,7 @@ class DevicesModule private constructor(private val app: Application) {
                     is ConnectionState.Connected -> {
                         _discovered.update { it + (d.address to System.currentTimeMillis()) }
                         runCatching { repository.recordConnected(d.id, s.protocolVersion) }
+                        if (!s.standard.isEmpty) runCatching { repository.recordStandardInfo(d.id, s.standard) }
                     }
                     is ConnectionState.Error -> _lastError.value = s.error
                     else -> {}

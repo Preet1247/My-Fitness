@@ -95,8 +95,9 @@ class AndroidBandLink(private val app: Context, private val address: String) : B
         val d = CompletableDeferred<Int>().also { discoverD = it }
         if (!g.discoverServices()) throw GattException(-1, "discoverServices rejected")
         d.await()
-        val service = g.getService(BandUuids.SERVICE) ?: return DiscoveryResult(false, emptySet())
-        return DiscoveryResult(true, service.characteristics.mapNotNull { BandUuids.shortOf(it.uuid) }.toSet())
+        val standard = g.services.mapNotNull { BandUuids.shortOf(it.uuid) }.toSet()
+        val service = g.getService(BandUuids.SERVICE) ?: return DiscoveryResult(false, emptySet(), standard)
+        return DiscoveryResult(true, service.characteristics.mapNotNull { BandUuids.shortOf(it.uuid) }.toSet(), standard)
     }
 
     override suspend fun requestMtu(mtu: Int): Int {
@@ -109,6 +110,15 @@ class AndroidBandLink(private val app: Context, private val address: String) : B
     override suspend fun readCharacteristic(shortUuid: Int): ByteArray {
         val g = gatt ?: throw GattException(-1, "not connected")
         val c = g.getService(BandUuids.SERVICE)?.getCharacteristic(BandUuids.fromShort(shortUuid)) ?: throw GattException(-1, "characteristic missing")
+        val d = CompletableDeferred<ByteArray>().also { readD = it }
+        if (!g.readCharacteristic(c)) throw GattException(-1, "read rejected")
+        return d.await()
+    }
+
+    override suspend fun readStandard(service: Int, characteristic: Int): ByteArray {
+        val g = gatt ?: throw GattException(-1, "not connected")
+        val c = g.getService(BandUuids.fromShort(service))?.getCharacteristic(BandUuids.fromShort(characteristic))
+            ?: throw GattException(-1, "characteristic missing")
         val d = CompletableDeferred<ByteArray>().also { readD = it }
         if (!g.readCharacteristic(c)) throw GattException(-1, "read rejected")
         return d.await()

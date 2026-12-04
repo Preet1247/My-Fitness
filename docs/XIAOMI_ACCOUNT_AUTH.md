@@ -10,7 +10,9 @@ then work with the internet switched off?
 | The band chooses the bind mode: `verifyMode 2` = local ECDH (key made on phone + band), `verifyMode 1` = server-assisted (PSK). | VERIFIED | item 5 |
 | In `verifyMode 1` the band key is returned by Xiaomi's private API (`bind/ecdh` → `VerifyBindInfo.deviceKey`); `user/get_bindkey` re-fetches it. | VERIFIED | items 7, 8 |
 | After binding, reconnects use only the locally stored `auth_key` (`miwear-auth` session keys). | INFERRED (likely) | item 2 / section 8 |
-| Which mode Band 10 and Band 11 use. | UNKNOWN | needs one HCI snoop log |
+| Band 10 binds through Xiaomi's server (bind/hello, bind/ecdh, bind/bind). | OBSERVED | user capture 2026-12-04 (`docs/REA/CAPTURES/BAND10_CAPTURE_2026-12-04.md`) |
+| Band 10 reconnect authentication made no server call. | OBSERVED | same capture |
+| Band 11 bind mode. | UNKNOWN | needs a Band 11 capture |
 
 So the account matters for **one thing**: obtaining the 16-byte band key, and only if the band uses `verifyMode 1`.
 Everything after that is local Bluetooth.
@@ -44,10 +46,11 @@ until a read is VERIFIED.
 ## 4. Online vs offline
 | Operation | Needs internet / Xiaomi server? |
 |---|---|
-| Getting the band key, if the band uses `verifyMode 1` | Yes, once, outside OpenBand (your account) |
-| Getting the key, if the band uses `verifyMode 2` (local bind) | No (blocked only on capture verification) |
+| Getting the band key — Band 10 (server bind observed) | Yes, once, outside OpenBand (your account); a new key after every re-pair |
+| Getting the key — Band 11 | UNKNOWN until a Band 11 capture |
 | Storing the key, discovery, connecting | No (`offline` build has no INTERNET permission) |
-| Reconnect / authentication with a stored key | No — INFERRED, not yet tested |
+| Reconnect / authentication with a stored key | No — OBSERVED for Mi Fitness with Band 10; OpenBand's handshake not yet enabled |
+| Battery, model, firmware via standard Bluetooth services (0.7.0) | No — tried read-only on connect; untested on a band |
 | Health sync, battery, time, notifications, settings | No — not implemented until authentication is verified |
 | Firmware updates, weather data, Xiaomi cloud sync | Yes — not offered |
 

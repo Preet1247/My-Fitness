@@ -23,6 +23,7 @@ interface DeviceDao {
     @Query("UPDATE device SET lastConnectedMs = :ms WHERE id = :id") suspend fun setLastConnected(id: String, ms: Long)
     @Query("UPDATE device SET lastSyncMs = :ms WHERE id = :id") suspend fun setLastSync(id: String, ms: Long)
     @Query("UPDATE device SET protocolVersion = :version WHERE id = :id") suspend fun setProtocolVersion(id: String, version: String?)
+    @Query("UPDATE device SET firmware = :firmware WHERE id = :id") suspend fun setFirmware(id: String, firmware: String?)
     @Query("SELECT * FROM device WHERE autoReconnect = 1 ORDER BY lastConnectedMs DESC") suspend fun autoReconnectDevices(): List<Device>
 }
 

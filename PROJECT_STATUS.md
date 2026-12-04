@@ -138,3 +138,11 @@ Shared brief: `docs/REA/WORKER_BRIEF.md`. | Feature tracing | Sonnet | Phase 2 p
   Remove key / Forget. Key not used yet; no "authenticated" state exists.
 - 420 tests / 0 failures; release/OpenBand-0.6.0-offline-debug.apk (SHA-256 be897745…f76d).
 - Blocked on: one HCI snoop log (verifyMode, bind layout, KDF), and a real band for testing.
+
+## Milestone 0.7.0 — Band 10 capture analysed (2026-12-04)
+- User HCI snoop log (Band 10, fw 3.2.7): SPP 0x1101 / RFCOMM ch 5, A5A5 + CRC-16/ARC framing VERIFIED (184/184);
+  server-assisted bind (bind/hello, bind/ecdh, bind/bind) OBSERVED; local reconnect auth OBSERVED; BLE GATT with
+  standard Battery/Device Info services VERIFIED. Report: `docs/REA/CAPTURES/BAND10_CAPTURE_2026-12-04.md` (raw log not committed).
+- Built: read-only standard battery/model/firmware read on connect; capture conformance tests; Band 10 catalogue update.
+- 428 tests / 0 failures; release/OpenBand-0.7.0-offline-debug.apk (SHA-256 3c5d5405…6d1a).
+- Next: user test of the battery read; Band 11 capture; RFCOMM link + key-check handshake with the user's own key.

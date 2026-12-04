@@ -46,6 +46,8 @@ sealed interface ConnectionState {
         /** Version string of characteristic 0x50 if it was read (protocol interface version, INFERRED; not firmware). */
         val protocolVersion: String?,
         val readOnly: Boolean = true,
+        /** Battery / model / firmware from the standard Bluetooth services, if the band answered (no Xiaomi session needed). */
+        val standard: StandardInfo = StandardInfo(),
     ) : ConnectionState
 
     data object Disconnecting : ConnectionState

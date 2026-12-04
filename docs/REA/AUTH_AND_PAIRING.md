@@ -245,3 +245,12 @@ Status and limits (honest):
 - **Blocked on a capture.** An HCI snoop log of the official app binding a Band 10/11 would confirm the band's
   `verifyMode`, the exact bind message layout and the KDF operands — after which this can be wired behind a real,
   staged pairing flow (connected -> authenticated -> paired).
+
+## Update 2026-12-04 — Smart Band 10 capture
+A user-supplied HCI snoop log (`docs/REA/CAPTURES/BAND10_CAPTURE_2026-12-04.md`) answers open question 1 for **Band 10**:
+binding is **server-assisted** — Mi Fitness calls `/healthapp/bind/hello`, `/healthapp/bind/ecdh` and
+`/healthapp/bind/bind` between the band exchanges (OBSERVED in the app log, matching `DeviceBindService` above).
+The reconnect handshake (protobuf auth subtypes 26/27) made no server call (OBSERVED). Transport is Bluetooth Classic
+SPP (0x1101, RFCOMM channel 5) with the same A5A5/CRC-16-ARC framing as the BLE V2 layer (VERIFIED). Consequence: for
+Band 10 the key must come from the user's own Xiaomi account; once a valid key is held, reconnects can be local.
+Band 11 remains UNKNOWN.
