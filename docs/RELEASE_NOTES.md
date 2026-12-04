@@ -1,5 +1,11 @@
 # Release notes
 
+## 0.7.1 (versionCode 8) — 2026-12-04 — diagnostics for the battery/firmware read
+APK: `release/OpenBand-0.7.1-offline-debug.apk`. No new permissions.
+- First real-band result: OpenBand's read-only link connected to a Smart Band 10, but battery and firmware did not
+  come back. The connection log now has a "Standard Bluetooth info" entry saying which standard services the band
+  listed and, for each read, "read", "no answer" or "refused (status N)". No values or addresses are logged.
+
 ## 0.7.0 (versionCode 7) — 2026-12-04 — Band 10 capture results, standard battery/firmware read
 APK: `release/OpenBand-0.7.0-offline-debug.apk`. No new permissions, still no INTERNET permission.
 - **Your Bluetooth log analysed** (`docs/REA/CAPTURES/BAND10_CAPTURE_2026-12-04.md`). Band 10: Mi Fitness uses

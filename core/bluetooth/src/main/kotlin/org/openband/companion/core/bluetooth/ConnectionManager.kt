@@ -166,14 +166,24 @@ class ConnectionManager(
     }
 
     private suspend fun readStandardInfo(l: BandLink, queue: GattOpQueue, services: Set<Int>): StandardInfo {
-        suspend fun read(service: Int, ch: Int): ByteArray? = if (service !in services) null else try {
-            queue.run("read-std", timeouts.readMs) { l.readStandard(service, ch) }
-        } catch (e: OpTimeoutException) { null } catch (e: GattException) { null }
-        return StandardInfo(
-            batteryPercent = read(StandardGatt.BATTERY_SERVICE, StandardGatt.BATTERY_LEVEL)?.let(StandardGatt::parseBattery),
-            model = read(StandardGatt.DEVICE_INFO_SERVICE, StandardGatt.MODEL_NUMBER)?.let(StandardGatt::parseText),
-            firmware = read(StandardGatt.DEVICE_INFO_SERVICE, StandardGatt.FIRMWARE_REVISION)?.let(StandardGatt::parseText),
+        // Diagnostics only: which standard services the band listed, and how each read ended (status codes, never values).
+        val listed = listOf(StandardGatt.BATTERY_SERVICE, StandardGatt.DEVICE_INFO_SERVICE).filter { it in services }
+        val outcomes = mutableListOf<String>()
+        suspend fun read(service: Int, ch: Int, name: String): ByteArray? {
+            if (service !in services) { outcomes += "$name: service not listed"; return null }
+            return try {
+                queue.run("read-std", timeouts.readMs) { l.readStandard(service, ch) }.also { outcomes += "$name: read" }
+            } catch (e: OpTimeoutException) { outcomes += "$name: no answer"; null }
+            catch (e: GattException) { outcomes += "$name: refused (status ${e.status})"; null }
+        }
+        val info = StandardInfo(
+            batteryPercent = read(StandardGatt.BATTERY_SERVICE, StandardGatt.BATTERY_LEVEL, "battery")?.let(StandardGatt::parseBattery),
+            model = read(StandardGatt.DEVICE_INFO_SERVICE, StandardGatt.MODEL_NUMBER, "model")?.let(StandardGatt::parseText),
+            firmware = read(StandardGatt.DEVICE_INFO_SERVICE, StandardGatt.FIRMWARE_REVISION, "firmware")?.let(StandardGatt::parseText),
         )
+        val servicesText = if (listed.isEmpty()) "standard services not listed" else "listed " + listed.joinToString { "0x%04X".format(it) }
+        _events.tryEmit(ConnectionEvent(env.clockMs(), "StandardRead", "$servicesText; " + outcomes.joinToString("; ")))
+        return info
     }
 
     private suspend fun runSession(address: String, scanFirst: Boolean): SessionEnd {

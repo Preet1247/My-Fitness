@@ -204,6 +204,7 @@ fun describeLogEntry(kind: String, detail: String?): String {
         "Connected" -> "Connected, read-only"
         "Disconnecting" -> "Disconnecting"
         "Error" -> "Error"
+        "StandardRead" -> "Standard Bluetooth info"
         else -> kind
     }
     return if (detail.isNullOrBlank() || kind == "Connected" && detail.startsWith("auth=")) base else "$base ($detail)"

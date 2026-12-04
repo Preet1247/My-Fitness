@@ -1,1 +1,1 @@
-3c5d54057f5603f1f7f5155216ac50435a27100c7fcf7163313c2da106ad6d1a  OpenBand-0.7.0-offline-debug.apk
+40b2b34121731bed61033bfc76f1cee13d5923f7edcc9be34728f1d48f37d7f7  OpenBand-0.7.1-offline-debug.apk

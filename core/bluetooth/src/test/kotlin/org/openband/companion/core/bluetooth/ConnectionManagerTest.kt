@@ -81,7 +81,7 @@ class ConnectionManagerTest {
         val rig = Rig(backgroundScope, this, { Script() }, noJitter)
         rig.manager.connect("AA:BB:CC:DD:EE:FF", autoReconnect = true)
         runCurrent()
-        assertEquals(listOf("Connecting", "DiscoveringServices", "Negotiating", "Authenticating", "Connected"), rig.kinds)
+        assertEquals(listOf("Connecting", "DiscoveringServices", "Negotiating", "StandardRead", "Authenticating", "Connected"), rig.kinds)
         val s = rig.state as ConnectionState.Connected
         assertEquals(247, s.mtu)
         assertEquals(AuthStatus.NOT_SUPPORTED, s.authStatus)
@@ -294,5 +294,6 @@ class ConnectionManagerTest {
         val s = rig.state as ConnectionState.Connected
         assertTrue(s.standard.isEmpty)
         assertEquals(listOf(0x180F to 0x2A19), rig.factory.links.single().standardReads)
+        assertTrue("StandardRead" in rig.kinds)
     }
 }

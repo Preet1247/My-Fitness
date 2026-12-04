@@ -45,7 +45,7 @@ object BandCatalog {
             StageStatus(Stage.IDENTIFICATION, Support.IMPLEMENTED_UNVERIFIED, "Name pattern VERIFIED in a capture; OpenBand's matching not yet run against a real band."),
             StageStatus(
                 Stage.CONNECTION, Support.IMPLEMENTED_UNVERIFIED,
-                "The band also offers BLE GATT (capture), so OpenBand's read-only BLE link can connect. Mi Fitness's own protocol " +
+                "OpenBand's read-only BLE link connected to a real Band 10 (user report, 0.7.0). Mi Fitness's own protocol " +
                     "runs over Bluetooth Classic SPP, which OpenBand does not open yet.",
             ),
             StageStatus(
@@ -55,8 +55,8 @@ object BandCatalog {
             ),
             StageStatus(
                 Stage.DEVICE_INFO, Support.IMPLEMENTED_UNVERIFIED,
-                "Battery, model and firmware are read from the standard Bluetooth services when the band answers. The services " +
-                    "exist (capture); whether they answer without a Xiaomi session is not yet known.",
+                "OpenBand tries battery, model and firmware via the standard Bluetooth services. On the first real test (0.7.0) " +
+                    "no values came back; the connection log now records why (not listed, no answer, or refused).",
             ),
             StageStatus(Stage.NOTIFICATIONS, Support.BLOCKED, "$NEEDS_AUTH Filter settings exist in the app; forwarding payload format UNKNOWN."),
             StageStatus(Stage.HEALTH_DATA, Support.BLOCKED, "$NEEDS_AUTH Health file layouts UNKNOWN for this model."),

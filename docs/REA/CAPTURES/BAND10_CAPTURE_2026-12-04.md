@@ -55,4 +55,6 @@ The first bind attempt failed at the server (`confirmBind fail message = server 
 ## 5. Still unknown
 - Band 11: everything (no traffic in this log).
 - Meaning of the version hello and session-config fields.
-- Whether standard BLE reads work without a Xiaomi session (to be tested with 0.7.0).
+- Whether standard BLE reads work without a Xiaomi session. First test (OpenBand 0.7.0, user report): OpenBand's
+  BLE link **connected** to the Band 10 (OBSERVED), but battery and firmware stayed empty (OBSERVED). Cause UNKNOWN:
+  services not listed to OpenBand, no answer, or refused. 0.7.1 writes the outcome of each read to the connection log.

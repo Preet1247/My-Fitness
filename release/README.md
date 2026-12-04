@@ -1,11 +1,11 @@
-# OpenBand 0.7.0 — build report
+# OpenBand 0.7.1 — build report
 
 | Item | Value |
 |---|---|
-| File | `OpenBand-0.7.0-offline-debug.apk` |
-| SHA-256 | `3c5d54057f5603f1f7f5155216ac50435a27100c7fcf7163313c2da106ad6d1a` (also in `SHA256SUMS.txt`) |
+| File | `OpenBand-0.7.1-offline-debug.apk` |
+| SHA-256 | `40b2b34121731bed61033bfc76f1cee13d5923f7edcc9be34728f1d48f37d7f7` (also in `SHA256SUMS.txt`) |
 | Size | 44,031,451 bytes (44.0 MB) |
-| Package / version | `org.openband.companion`, versionName 0.7.0, versionCode 7 |
+| Package / version | `org.openband.companion`, versionName 0.7.1, versionCode 8 |
 | SDK | minSdk 26 (Android 8.0), target/compile 35 |
 | Flavour | `offline`: **no INTERNET permission** (checked with `aapt2 dump badging`) |
 | Signature | APK Signature Scheme v2, **debug key** (`apksigner verify` passes). Signer cert SHA-256 `599de83ee66b033dbbc18a92f453d3ecb5e7c84ca98ebb4fa044b43aea6a2960` |
@@ -24,7 +24,7 @@ check that it builds, but an unsigned APK cannot be installed. To make one yours
 1. Open the download link on the phone and save the APK.
 2. Open it from Downloads. If Android asks, allow "Install unknown apps" for your browser or file manager.
 3. It installs **next to** Mi Fitness (different package). Mi Fitness is not touched.
-4. If 0.3–0.6.0 is installed, 0.7.0 updates it in place and keeps your data.
+4. If 0.3–0.6.0 is installed, 0.7.1 updates it in place and keeps your data.
 5. To try the screens with data: Me → Demo data → Load (it is marked "demo" everywhere and can be removed).
 6. **Band key (new):** Devices → your band → Authentication key → Enter key. Stored encrypted; not used yet (`docs/XIAOMI_ACCOUNT_AUTH.md`).
 7. **Battery test (new):** with Mi Fitness's Bluetooth connection idle, open your band in Devices → Connect. If the band answers its standard battery service, the Battery and Firmware rows fill in.
