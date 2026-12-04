@@ -227,3 +227,21 @@ Standard Xiaomi account SDKs present: `com.xiaomi.account.passportsdk.*`, `Xiaom
   `okm[32..36)` = `l`, `okm[36..40)` = `m` (nonce/counter bases). `okm[40..64)` unused here.
 - Device confirm is computed over `p2 || p1`, app confirm over `p1 || p2` (concatenation orders VERIFIED; HMAC key assignment per worker trace, INFERRED).
 - Implementation: use a standard RFC 5869 HKDF-SHA256 with RFC test vectors; the expand loop `fi8.c` is assumed standard (INFERRED) until checked against a capture.
+
+## Local-bind key agreement in OpenBand (0.5.x building block)
+`core/security/LocalBind.kt` implements the local-bind (`verifyMode 2`) key agreement as pure, unit-tested crypto
+(`LocalBindTest`, 7 tests): generate a P-256 key pair, ECDH with the band, derive a 16-byte key labelled `miwear-bind`.
+This is what "the app creates the key" means — the key is *agreed with the band*, never invented, and needs no Xiaomi
+account or server for the cryptography.
+
+Status and limits (honest):
+- **@Unverified.** The derivation *shape* is from static analysis; the exact KDF operands are not confirmed against a
+  band. No official test vectors exist, so the tests only prove internal consistency (both sides agree; a random key does not).
+- **Not wired to the band.** It does no Bluetooth I/O and nothing calls it in the connection path. Running a real bind
+  needs GATT writes, which stay gated until a read path is VERIFIED on hardware (CLAUDE.md). The app still reports
+  read-only, truthfully.
+- **Only works for local-bind bands in pairing mode.** It cannot produce a usable key for a band whose key is held on
+  Xiaomi's server (`verifyMode 1`); that path is `PSKWearBinderV2` and needs the user's own account. No bypass.
+- **Blocked on a capture.** An HCI snoop log of the official app binding a Band 10/11 would confirm the band's
+  `verifyMode`, the exact bind message layout and the KDF operands — after which this can be wired behind a real,
+  staged pairing flow (connected -> authenticated -> paired).
