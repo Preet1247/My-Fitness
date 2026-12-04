@@ -5,7 +5,10 @@ import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -13,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.openband.companion.core.bluetooth.AdapterMonitor
 import org.openband.companion.core.bluetooth.AndroidAddressScanner
 import org.openband.companion.core.bluetooth.AndroidBandLinkFactory
@@ -43,6 +47,21 @@ class DevicesModule private constructor(private val app: Application) {
     private val foreground = ForegroundTracker(app)
 
     val repository: DeviceRepository by lazy { DeviceRepository(SecureDatabase.get(app)) }
+
+    /** User-entered band keys (Keystore-encrypted, never in the database or backups). See docs/XIAOMI_ACCOUNT_AUTH.md. */
+    val keys: BandKeys by lazy { BandKeys(KeystoreBandKeyVault(app)) }
+    private val keyVersion = MutableStateFlow(0)
+
+    /** Key status and fingerprint for one device, refreshed whenever a key is saved or removed. */
+    fun keyInfo(deviceId: String): Flow<Pair<KeyStatus, String?>> = keyVersion
+        .map { keys.status(deviceId).let { st -> st to (if (st == KeyStatus.STORED) keys.fingerprint(deviceId) else null) } }
+        .flowOn(Dispatchers.IO)
+
+    /** Validates and stores the key; returns null on success or a message to show. */
+    suspend fun saveKey(deviceId: String, text: String): String? =
+        withContext(Dispatchers.IO) { keys.save(deviceId, text) }.also { keyVersion.update { it + 1 } }
+
+    suspend fun removeKey(deviceId: String) { withContext(Dispatchers.IO) { keys.remove(deviceId) }; keyVersion.update { it + 1 } }
 
     val manager = ConnectionManager(
         scope = scope,
@@ -103,10 +122,13 @@ class DevicesModule private constructor(private val app: Application) {
 
     fun disconnect() { manager.disconnect() }
 
-    /** Disconnects if needed and removes the profile and all its records. */
+    /** Disconnects if needed and removes the profile, its stored key and all its records. */
     fun forget(device: Device) {
         if (_target.value?.id == device.id) { manager.disconnect(); _target.value = null }
-        scope.launch { repository.forget(device.id) }
+        scope.launch {
+            runCatching { removeKey(device.id) }
+            repository.forget(device.id)
+        }
     }
 
     fun setAutoReconnect(device: Device, on: Boolean) {

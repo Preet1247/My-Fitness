@@ -69,7 +69,7 @@ class DeviceDetailViewModel(private val module: DevicesModule, private val appCo
         val b = combine(
             BluetoothAvailability(appContext).observe(), repo.recentLog(deviceId), repo.latestBattery(deviceId), module.sync.progress, refresh,
         ) { bt, log, bat, sync, tick -> B(bt, log, bat, sync, null, tick) }
-        combine(a, b, module.discovered) { x, y, disc ->
+        combine(a, b, module.discovered, module.keyInfo(deviceId)) { x, y, disc, key ->
             val d = x.device ?: return@combine null
             val now = System.currentTimeMillis()
             val isTarget = x.target?.id == d.id
@@ -83,7 +83,7 @@ class DeviceDetailViewModel(private val module: DevicesModule, private val appCo
                     sync = y.sync, lastSyncMs = d.lastSyncMs, lastError = if (isTarget) x.lastError else null, nowMs = now,
                 ),
             )
-            buildDetailUi(d, x.state, isTarget, diag, y.battery, y.log, now)
+            buildDetailUi(d, x.state, isTarget, diag, y.battery, y.log, now, key.first, key.second)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }
 
@@ -92,6 +92,15 @@ class DeviceDetailViewModel(private val module: DevicesModule, private val appCo
     fun setAutoReconnect(on: Boolean) = viewModelScope.launch { repo.get(deviceId)?.let { module.setAutoReconnect(it, on) } }
     fun rename(name: String?) = viewModelScope.launch { repo.setNickname(deviceId, name) }
     fun forget() = viewModelScope.launch { repo.get(deviceId)?.let(module::forget) }
+
+    /** Message from the last key save (null = none / success). */
+    val keyError = MutableStateFlow<String?>(null)
+    fun saveKey(text: String, onSaved: () -> Unit) = viewModelScope.launch {
+        val err = module.saveKey(deviceId, text)
+        keyError.value = err
+        if (err == null) onSaved()
+    }
+    fun removeKey() = viewModelScope.launch { module.removeKey(deviceId) }
 
     companion object {
         fun factory(module: DevicesModule, context: Context, id: String) =
@@ -168,6 +177,7 @@ fun DevicesFlow(
             if (id == null) { go(Page.LIST); return }
             val vm: DeviceDetailViewModel = viewModel(key = "device:$id", factory = DeviceDetailViewModel.factory(module, context, id))
             val ui by vm.ui.collectAsStateWithLifecycle()
+            val keyError by vm.keyError.collectAsStateWithLifecycle()
             LaunchedEffect(id) { vm.refresh() }
             val u = ui
             if (u == null) OBScaffold("Device", back, modifier) { Text("Loading…") }
@@ -178,6 +188,10 @@ fun DevicesFlow(
                     onRename = { vm.rename(it) }, onForget = { vm.forget(); go(Page.LIST) },
                     onTroubleshooting = { helpFrom = Page.DETAIL.name; go(Page.TROUBLE) },
                     onPairingHelp = { helpFrom = Page.DETAIL.name; go(Page.PAIRING) },
+                    onSaveKey = { text, done -> vm.saveKey(text, done) },
+                    onRemoveKey = vm::removeKey,
+                    keyError = keyError,
+                    onKeyDialogClosed = { vm.keyError.value = null },
                 ),
                 onBack = back, modifier = modifier,
             )

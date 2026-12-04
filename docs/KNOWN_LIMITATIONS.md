@@ -1,4 +1,4 @@
-# Known limitations — OpenBand 0.5.0
+# Known limitations — OpenBand 0.6.0
 
 ## The band itself
 - **Smart Band 10 / 11:** discovery and identification are implemented but untested on real bands; Band 10's
@@ -7,6 +7,9 @@
   health-data sync are disabled. The bind mode the band uses (`verifyMode`), the protobuf fields and the health-file
   layouts are UNKNOWN until a Bluetooth HCI snoop capture of the official app is available. All health screens
   therefore show either your own demo data (clearly marked, removable) or "no data".
+- **Band key:** you can store your own key (0.6.0), but it is not used yet; there is no in-app Xiaomi sign-in
+  (`docs/XIAOMI_ACCOUNT_AUTH.md`). If the Android Keystore key is lost (e.g. after a factory reset of lock-screen
+  credentials on some phones), the stored key shows "can't be read" and must be entered again.
 - No writes to the band (settings, alarms, watch faces, firmware) — by project rule until reads are verified.
 - Notification forwarding: the filter settings work, but nothing is sent to the band.
 
@@ -17,7 +20,7 @@
 
 ## Build and install
 - Only a **debug-signed** APK is provided. There is no release signing key in the project (by design: the key
-  belongs to the user and is never committed). The debug APK is larger (40.9 MB) and not optimised.
+  belongs to the user and is never committed). The debug APK is larger (44.0 MB) and not optimised.
 - This debug APK is signed with the build machine's debug key. It installs over 0.3 (same key; the database is
   migrated to v4). A future release signed with your own key cannot be installed over it (different signature);
   move data with Backup/Restore. The `online` flavour has a separate application id (`.online`) and separate data.

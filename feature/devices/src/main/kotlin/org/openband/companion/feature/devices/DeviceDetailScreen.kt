@@ -16,6 +16,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.Watch
 import androidx.compose.material3.AlertDialog
@@ -38,6 +39,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.SecureFlagPolicy
 import java.text.DateFormat
 import java.util.Date
 import org.openband.companion.core.designsystem.GroupDivider
@@ -59,12 +65,20 @@ class DeviceDetailActions(
     val onForget: () -> Unit = {},
     val onTroubleshooting: () -> Unit = {},
     val onPairingHelp: () -> Unit = {},
+    /** Validate and store the user's own key; call the second argument when it was saved. */
+    val onSaveKey: (String, () -> Unit) -> Unit = { _, _ -> },
+    val onRemoveKey: () -> Unit = {},
+    /** Validation message for the key dialog (null = none). */
+    val keyError: String? = null,
+    val onKeyDialogClosed: () -> Unit = {},
 )
 
 @Composable
 fun DeviceDetailScreen(ui: DeviceDetailUi, actions: DeviceDetailActions, onBack: (() -> Unit)?, modifier: Modifier = Modifier) {
     var renaming by remember { mutableStateOf(false) }
     var confirmForget by remember { mutableStateOf(false) }
+    var enteringKey by remember { mutableStateOf(false) }
+    var confirmRemoveKey by remember { mutableStateOf(false) }
 
     OBScaffold(
         title = "Device", onBack = onBack, modifier = modifier,
@@ -98,6 +112,36 @@ fun DeviceDetailScreen(ui: DeviceDetailUi, actions: DeviceDetailActions, onBack:
             "Read-only: without authentication (not supported yet) the band shares no health data with OpenBand.",
             Icons.Rounded.Info, MaterialTheme.colorScheme.primary,
         )
+
+        SectionHeader("Authentication key")
+        OBCard(Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Key, null, tint = when (ui.keyStatus) {
+                    KeyStatus.STORED -> MaterialTheme.colorScheme.primary
+                    KeyStatus.UNREADABLE -> MaterialTheme.colorScheme.error
+                    KeyStatus.NONE -> MaterialTheme.colorScheme.onSurfaceVariant
+                })
+                Column(Modifier.padding(start = 12.dp).weight(1f)) {
+                    Text(ui.keyStatus.label, style = MaterialTheme.typography.titleSmall)
+                    ui.keyFingerprint?.let {
+                        Text("Fingerprint $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+            Text(
+                "Your band's own 16-byte key. It is stored encrypted on this phone only (Android Keystore), never in " +
+                    "backups, exports or logs, and is deleted when you forget the device. OpenBand does not sign in to " +
+                    "Xiaomi or download keys. Authentication with the band stays switched off until it is confirmed " +
+                    "with a Bluetooth log, so a stored key does not change what the band shares yet.",
+                Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick = { enteringKey = true }) { Text(if (ui.keyStatus == KeyStatus.NONE) "Enter key" else "Replace key") }
+                if (ui.keyStatus != KeyStatus.NONE) {
+                    TextButton(onClick = { confirmRemoveKey = true }) { Text("Remove key", color = MaterialTheme.colorScheme.error) }
+                }
+            }
+        }
 
         SettingsGroup {
             SettingsRow(
@@ -174,7 +218,7 @@ fun DeviceDetailScreen(ui: DeviceDetailUi, actions: DeviceDetailActions, onBack:
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
         ) { Text("Forget this device") }
         Text(
-            "Forgetting removes the profile, its connection log and sync progress from this phone. It does not change the band or the Mi Fitness app.",
+            "Forgetting removes the profile, its stored key, connection log and sync progress from this phone. It does not change the band or the Mi Fitness app.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -187,6 +231,39 @@ fun DeviceDetailScreen(ui: DeviceDetailUi, actions: DeviceDetailActions, onBack:
             text = { OutlinedTextField(text, { text = it.take(40) }, singleLine = true) },
             confirmButton = { TextButton(onClick = { actions.onRename(text); renaming = false }) { Text("Save") } },
             dismissButton = { TextButton(onClick = { renaming = false }) { Text("Cancel") } },
+        )
+    }
+    if (enteringKey) {
+        var text by remember { mutableStateOf("") }
+        val close = { enteringKey = false; actions.onKeyDialogClosed() }
+        AlertDialog(
+            onDismissRequest = close,
+            // The key must not appear in screenshots, screen recordings or the recents thumbnail.
+            properties = DialogProperties(securePolicy = SecureFlagPolicy.SecureOn),
+            title = { Text("Band key") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("32 hex digits (0-9, A-F). Spaces and colons are ignored.", style = MaterialTheme.typography.bodyMedium)
+                    OutlinedTextField(
+                        text, { text = it.take(80) }, singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
+                        isError = actions.keyError != null,
+                        supportingText = actions.keyError?.let { { Text(it) } },
+                    )
+                }
+            },
+            confirmButton = { TextButton(onClick = { actions.onSaveKey(text) { text = ""; close() } }) { Text("Save") } },
+            dismissButton = { TextButton(onClick = { text = ""; close() }) { Text("Cancel") } },
+        )
+    }
+    if (confirmRemoveKey) {
+        AlertDialog(
+            onDismissRequest = { confirmRemoveKey = false },
+            title = { Text("Remove the key?") },
+            text = { Text("It is deleted from this phone. The band and the Mi Fitness app are not changed.") },
+            confirmButton = { TextButton(onClick = { confirmRemoveKey = false; actions.onRemoveKey() }) { Text("Remove", color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { confirmRemoveKey = false }) { Text("Cancel") } },
         )
     }
     if (confirmForget) {

@@ -89,6 +89,14 @@ class DevicesScreenshotTest(private val dark: Boolean) {
         DeviceDetailScreen(buildDetailUi(device, connected, true, diagnostics(connected), null, log, NOW), DeviceDetailActions(), onBack = {})
     }
 
+    @Test @Config(qualifiers = "w411dp-h2900dp-420dpi")
+    fun deviceDetailWithKey() = shoot("device_detail_key_stored") {
+        DeviceDetailScreen(
+            buildDetailUi(device, connected, true, diagnostics(connected), null, log, NOW, KeyStatus.STORED, "3F9A0C"),
+            DeviceDetailActions(), onBack = {},
+        )
+    }
+
     @Test fun diagnostics() = shoot("diagnostics") { DiagnosticsScreen(diagnostics(connected), onBack = {}) }
 
     @Test fun diagnosticsProblem() = shoot("diagnostics_problem") {

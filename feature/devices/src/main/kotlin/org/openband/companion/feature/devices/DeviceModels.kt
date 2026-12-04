@@ -135,6 +135,10 @@ data class DeviceDetailUi(
     val log: List<LogRow>,
     /** Catalogued model of this band (null if not recognised): drives the compatibility section. */
     val model: BandModel? = null,
+    /** Whether the user has stored their own key for this band. Never says "authenticated": no handshake exists yet. */
+    val keyStatus: KeyStatus = KeyStatus.NONE,
+    /** Short SHA-256 fingerprint of the stored key (never the key). */
+    val keyFingerprint: String? = null,
 )
 
 fun buildDetailUi(
@@ -145,6 +149,8 @@ fun buildDetailUi(
     batteryPercent: Int?,
     log: List<LogRow>,
     nowMs: Long,
+    keyStatus: KeyStatus = KeyStatus.NONE,
+    keyFingerprint: String? = null,
 ): DeviceDetailUi {
     val effective = if (isTarget) state else ConnectionState.Idle
     val tone = when (effective) {
@@ -181,6 +187,8 @@ fun buildDetailUi(
         diagnostics = diagnostics,
         log = log,
         model = BandCatalog.byId(device.model),
+        keyStatus = keyStatus,
+        keyFingerprint = keyFingerprint,
     )
 }
 

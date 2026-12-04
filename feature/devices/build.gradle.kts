@@ -23,6 +23,7 @@ dependencies {
     implementation(project(":core:database"))
     implementation(project(":core:privacy"))
     implementation(project(":core:protocol"))
+    implementation(project(":core:security"))
     implementation(project(":core:designsystem"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

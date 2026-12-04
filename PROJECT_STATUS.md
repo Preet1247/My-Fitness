@@ -129,3 +129,12 @@ Shared brief: `docs/REA/WORKER_BRIEF.md`. | Feature tracing | Sonnet | Phase 2 p
   Bluetooth Classic inquiry, `BandCatalog`/`BandIdentifier`/`MiBeacon`/`DiscoveryAggregator`, new Add device UI.
 - 396 tests / 0 failures; release/OpenBand-0.5.0-offline-debug.apk.
 - Blocked: hardware confirmation, Band 10/11 product ids, Band 11 transport, authentication key or local bind.
+
+## Milestone 0.6.0 — Xiaomi account question, user-held band key (2026-12-04)
+- Investigated in-app Xiaomi sign-in: the band key comes from Xiaomi's private Mi Fitness API (`bind/ecdh`,
+  `user/get_bindkey`, VERIFIED in REA); public OAuth tokens don't reach it; the only route is impersonating Mi Fitness's
+  client — rejected (CLAUDE.md). Write-up: `docs/XIAOMI_ACCOUNT_AUTH.md`.
+- Built: user-entered key (`AuthKeyInput`), Keystore AES-GCM vault (`BandKeyVault`), device-screen section, delete on
+  Remove key / Forget. Key not used yet; no "authenticated" state exists.
+- 420 tests / 0 failures; release/OpenBand-0.6.0-offline-debug.apk (SHA-256 be897745…f76d).
+- Blocked on: one HCI snoop log (verifyMode, bind layout, KDF), and a real band for testing.

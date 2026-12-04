@@ -1,5 +1,17 @@
 # Release notes
 
+## 0.6.0 (versionCode 6) — 2026-12-04 — your own band key, stored offline
+APK: `release/OpenBand-0.6.0-offline-debug.apk`. Still no INTERNET permission and no new permissions.
+Full write-up: `docs/XIAOMI_ACCOUNT_AUTH.md`.
+- **New: Device → Authentication key.** Enter your band's own 16-byte key (32 hex digits). It is checked, encrypted
+  with an Android Keystore key, kept out of the database, backups, exports and logs, shown only as a short
+  fingerprint, and deleted by Remove key or Forget device. The entry dialog is hidden from screenshots.
+- **No Xiaomi sign-in screen, on purpose.** Xiaomi offers no approved way for another app to obtain a band key; the
+  only route is posing as Mi Fitness to Xiaomi's private servers. See the write-up for details and the alternative.
+- **Not yet:** the stored key is not sent to the band. Authentication, pairing and sync stay off until a Bluetooth
+  log confirms the handshake and it is tested on a real band. The app never shows "authenticated" before that.
+- 16 new tests (8 key parsing, 7 key storage, 1 screenshot).
+
 ## 0.5.0 (versionCode 5) — 2026-12-04 — Smart Band 10 / 11 discovery
 APK: `release/OpenBand-0.5.0-offline-debug.apk`. Still no INTERNET permission and no new permissions.
 Full report: `docs/BAND10_11_COMPATIBILITY.md`.
