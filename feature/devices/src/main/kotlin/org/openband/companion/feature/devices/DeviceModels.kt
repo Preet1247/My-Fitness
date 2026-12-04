@@ -3,6 +3,8 @@ package org.openband.companion.feature.devices
 import java.text.DateFormat
 import java.util.Date
 import org.openband.companion.core.bluetooth.AUTH_UNSUPPORTED_MESSAGE
+import org.openband.companion.core.bluetooth.discovery.BandCatalog
+import org.openband.companion.core.bluetooth.discovery.BandModel
 import org.openband.companion.core.bluetooth.ConnectionError
 import org.openband.companion.core.bluetooth.ConnectionState
 import org.openband.companion.core.bluetooth.sync.SyncProgress
@@ -131,6 +133,8 @@ data class DeviceDetailUi(
     val batteryText: String,
     val diagnostics: DiagnosticsUi,
     val log: List<LogRow>,
+    /** Catalogued model of this band (null if not recognised): drives the compatibility section. */
+    val model: BandModel? = null,
 )
 
 fun buildDetailUi(
@@ -154,7 +158,7 @@ fun buildDetailUi(
         else -> effective.label
     }
     val info = listOf(
-        InfoRow("Model", device.model ?: "Unknown"),
+        InfoRow("Model", BandCatalog.byId(device.model)?.displayName ?: device.model ?: "Unknown"),
         InfoRow("Firmware", device.firmware ?: "Not read from band"),
         InfoRow("Protocol interface", device.protocolVersion ?: "Not read yet"),
         InfoRow("Added", relativeTime(device.addedAtMs, nowMs)),
@@ -164,7 +168,7 @@ fun buildDetailUi(
     return DeviceDetailUi(
         id = device.id,
         title = device.nickname?.takeIf { it.isNotBlank() } ?: device.name,
-        subtitle = device.model ?: device.name.takeIf { device.nickname != null },
+        subtitle = (BandCatalog.byId(device.model)?.displayName ?: device.model) ?: device.name.takeIf { device.nickname != null },
         maskedAddress = maskAddressLast4(device.address),
         stateLabel = label,
         tone = tone,
@@ -176,6 +180,7 @@ fun buildDetailUi(
         batteryText = batteryPercent?.let { "$it%" } ?: "Unknown (not read from band)",
         diagnostics = diagnostics,
         log = log,
+        model = BandCatalog.byId(device.model),
     )
 }
 

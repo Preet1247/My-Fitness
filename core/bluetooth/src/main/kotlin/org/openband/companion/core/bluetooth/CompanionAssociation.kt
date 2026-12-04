@@ -12,6 +12,8 @@ import android.content.IntentSender
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.ParcelUuid
+import java.util.regex.Pattern
+import org.openband.companion.core.bluetooth.discovery.BandCatalog
 
 /**
  * Optional pairing path through the system's CompanionDeviceManager picker (Android 8+).
@@ -27,11 +29,28 @@ object CompanionAssociation {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             context.packageManager.hasSystemFeature(PackageManager.FEATURE_COMPANION_DEVICE_SETUP)
 
+    /**
+     * Device filters are OR-ed by the system. 0.4 offered only "0xFE95 in the service-UUID list", which hides bands that
+     * advertise 0xFE95 as service data or only their name. Now: that filter, 0xFE95 service data (empty data = presence),
+     * and one name pattern per catalogued model.
+     */
     fun buildRequest(): AssociationRequest {
-        val filter = BluetoothLeDeviceFilter.Builder()
-            .setScanFilter(ScanFilter.Builder().setServiceUuid(ParcelUuid(BandUuids.SERVICE)).build())
-            .build()
-        return AssociationRequest.Builder().addDeviceFilter(filter).setSingleDevice(false).build()
+        val b = AssociationRequest.Builder().setSingleDevice(false)
+        deviceFilters().forEach { b.addDeviceFilter(it) }
+        return b.build()
+    }
+
+    internal fun deviceFilters(): List<BluetoothLeDeviceFilter> {
+        val uuid = ParcelUuid(BandUuids.SERVICE)
+        val scanFilters = listOf(
+            ScanFilter.Builder().setServiceUuid(uuid).build(),
+            ScanFilter.Builder().setServiceData(uuid, ByteArray(0)).build(),
+        )
+        val byService = scanFilters.map { BluetoothLeDeviceFilter.Builder().setScanFilter(it).build() }
+        val byName = BandCatalog.models.flatMap { m -> m.namePatterns }.map { rx ->
+            BluetoothLeDeviceFilter.Builder().setNamePattern(Pattern.compile(rx.pattern, Pattern.CASE_INSENSITIVE)).build()
+        }
+        return byService + byName
     }
 
     /** Calls [onPending] with the chooser's IntentSender, or [onFailure] with a user-readable reason. */

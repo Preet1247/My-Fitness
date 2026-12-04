@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -18,7 +21,10 @@ import org.openband.companion.core.bluetooth.AuthStatus
 import org.openband.companion.core.bluetooth.ConnectionError
 import org.openband.companion.core.bluetooth.ConnectionState
 import org.openband.companion.core.bluetooth.ErrorKind
-import org.openband.companion.core.bluetooth.ScannedBand
+import org.openband.companion.core.bluetooth.discovery.Advertisement
+import org.openband.companion.core.bluetooth.discovery.BandIdentifier
+import org.openband.companion.core.bluetooth.discovery.DiscoveryAggregator
+import org.openband.companion.core.bluetooth.discovery.Transport
 import org.openband.companion.core.bluetooth.sync.SyncProgress
 import org.openband.companion.core.database.Device
 import org.openband.companion.core.designsystem.OpenBandTheme
@@ -93,17 +99,45 @@ class DevicesScreenshotTest(private val dark: Boolean) {
         DiagnosticsScreen(buildDiagnostics(bad), onBack = {})
     }
 
+    /** Screenshot fixtures only (fake addresses): they show the UI, they are not evidence of hardware compatibility. */
+    private fun fixtureDevices(): List<org.openband.companion.core.bluetooth.discovery.DiscoveredDevice> {
+        val agg = DiscoveryAggregator()
+        val fe95 = BandIdentifier.XIAOMI_SERVICE
+        agg.update(Advertisement("AA:BB:CC:DD:4F:2A", "Xiaomi Smart Band 10 4F2A", -48, seenAtMs = NOW, transport = Transport.CLASSIC))
+        agg.update(Advertisement("AA:BB:CC:DD:91:0C", "Xiaomi Smart Band 11 910C", -63, serviceData = mapOf(fe95 to byteArrayOf(0x30, 0x58)), seenAtMs = NOW))
+        agg.update(Advertisement("AA:BB:CC:DD:07:E5", null, -88, serviceData = mapOf(fe95 to byteArrayOf(0x50, 0x20)), seenAtMs = NOW))
+        agg.update(Advertisement("AA:BB:CC:DD:33:10", "Living room TV", -70, seenAtMs = NOW))
+        agg.update(Advertisement("AA:BB:CC:DD:12:9B", "Earbuds", -80, seenAtMs = NOW - 20_000))
+        return agg.snapshot(NOW)
+    }
+
     @Test fun addDeviceScanning() = shoot("add_device_scanning") {
         val state = DevicesUiState(
-            scanning = true, secondsLeft = 14,
-            bands = listOf(
-                ScannedBand("Smart Band", "AA:BB:CC:DD:4F:2A", -48),
-                ScannedBand("Smart Band", "AA:BB:CC:DD:91:0C", -72),
-                ScannedBand(null, "AA:BB:CC:DD:07:E5", -91),
-            ),
+            phase = ScanPhase.SCANNING, secondsLeft = 14, devices = fixtureDevices(),
             savedAddresses = setOf("AA:BB:CC:DD:4F:2A"), companionSupported = true,
         )
         AddDeviceScreen(state, {}, {}, {}, {}, {}, onHelp = {}, onBack = {}, animate = true)
+    }
+
+    @Test fun addDeviceFinishedWithOthers() = shoot("add_device_others") {
+        val state = DevicesUiState(phase = ScanPhase.FINISHED, devices = fixtureDevices(), showOtherDevices = true)
+        AddDeviceScreen(state, {}, {}, {}, {}, {}, onHelp = {}, onBack = {}, animate = false)
+    }
+
+    @Test fun addDeviceNothingFound() = shoot("add_device_none") {
+        val state = DevicesUiState(
+            phase = ScanPhase.FINISHED,
+            message = "No band found. Wake the band, keep it close, close Mi Fitness, and check the troubleshooting steps.",
+        )
+        AddDeviceScreen(state, {}, {}, {}, {}, {}, onHelp = {}, onBack = {}, animate = false)
+    }
+
+    @Test fun supportedModels() = shoot("supported_models") {
+        androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            androidx.compose.foundation.layout.Column(
+                Modifier.padding(16.dp).verticalScroll(androidx.compose.foundation.rememberScrollState()),
+            ) { SupportedModelsCard(initiallyExpanded = true) }
+        }
     }
 
     @Test fun savedDevices() = shoot("saved_devices") {

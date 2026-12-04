@@ -11,18 +11,26 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import org.openband.companion.core.bluetooth.BandScanner
+import org.openband.companion.core.bluetooth.AdvertisementSource
 import org.openband.companion.core.bluetooth.GattConnection
 import org.openband.companion.core.bluetooth.InspectionOutcome
-import org.openband.companion.core.bluetooth.ScannedBand
+import org.openband.companion.core.bluetooth.discovery.BandCatalog
+import org.openband.companion.core.bluetooth.discovery.BandIdentifier
+import org.openband.companion.core.bluetooth.discovery.DiscoveredDevice
+import org.openband.companion.core.bluetooth.discovery.DiscoveryAggregator
+import org.openband.companion.core.bluetooth.discovery.ScanStartGuard
 
 /** How long one scan runs before it stops by itself (no continuous scanning). */
 const val SCAN_TIMEOUT_SECONDS = 20
 
+enum class ScanPhase { IDLE, SCANNING, FINISHED, FAILED, THROTTLED }
+
 data class DevicesUiState(
-    val scanning: Boolean = false,
+    val phase: ScanPhase = ScanPhase.IDLE,
     val secondsLeft: Int = 0,
-    val bands: List<ScannedBand> = emptyList(),
+    /** Every device seen in this scan session, de-duplicated by address; see [candidates] etc. */
+    val devices: List<DiscoveredDevice> = emptyList(),
+    val showOtherDevices: Boolean = false,
     val message: String? = null,
     /** Addresses already saved as device profiles. */
     val savedAddresses: Set<String> = emptySet(),
@@ -33,21 +41,31 @@ data class DevicesUiState(
     /** Set right after a device was saved, so the UI can open its detail screen. */
     val addedDeviceId: String? = null,
     val companionSupported: Boolean = false,
-)
+) {
+    val scanning: Boolean get() = phase == ScanPhase.SCANNING
+    /** Known band models (or advertisers of the wearable service): shown with "Add". */
+    val candidates: List<DiscoveredDevice> get() = devices.filter { it.identification.isCandidate }
+    /** Xiaomi-related advertisers that are not a recognised band. */
+    val unrecognisedXiaomi: List<DiscoveredDevice> get() = devices.filter { it.identification.isUnrecognisedXiaomi }
+    /** Everything else nearby (headphones, TVs, ...), hidden unless the user expands it. */
+    val others: List<DiscoveredDevice> get() = devices.filter { !it.identification.isCandidate && !it.identification.isUnrecognisedXiaomi }
+}
 
 /**
- * Scan results, saving device profiles, and the read-only "Inspect" action. No writes, no notifications.
- * [repository] and [onSeen] are optional so older wiring (without the device repository) keeps working.
+ * Discovery (de-duplicated, with stale detection and the Android scan-rate limit handled), saving device profiles,
+ * and the read-only "Inspect" action. No writes to the band, no notifications enabled.
  */
 class DevicesViewModel(
-    private val scanner: BandScanner,
-    private val gatt: GattConnection,
+    private val scanner: AdvertisementSource,
+    private val gatt: GattConnection?,
     /** Shared with the privacy dashboard: name of the band while a connection is open. */
     private val connectedDevice: MutableStateFlow<String?>,
     private val repository: DeviceRepository? = null,
     private val onSeen: (String) -> Unit = {},
     companionSupported: Boolean = false,
     private val scanTimeoutSeconds: Int = SCAN_TIMEOUT_SECONDS,
+    private val clockMs: () -> Long = System::currentTimeMillis,
+    identifier: BandIdentifier = BandIdentifier(),
 ) : ViewModel() {
     private val _state = MutableStateFlow(DevicesUiState(companionSupported = companionSupported))
     val state: StateFlow<DevicesUiState> = _state
@@ -55,28 +73,43 @@ class DevicesViewModel(
     /** True when a repository exists, i.e. "Add" can save a profile. */
     val canSave: Boolean = repository != null
 
+    private val aggregator = DiscoveryAggregator(identifier)
+    private val guard = ScanStartGuard()
+    private val reported = HashSet<String>()
     private var scanJob: Job? = null
     private var timerJob: Job? = null
 
     init {
         repository?.let { repo ->
             viewModelScope.launch {
-                runCatching { repo.allDevices.collect { list -> _state.update { it.copy(savedAddresses = list.map { d -> d.address }.toSet()) } } }
+                runCatching { repo.allDevices.collect { list -> _state.update { it.copy(savedAddresses = list.map { d -> d.address.uppercase() }.toSet()) } } }
             }
         }
     }
 
     fun startScan() {
         if (scanJob?.isActive == true) return
-        _state.update { it.copy(scanning = true, secondsLeft = scanTimeoutSeconds, bands = emptyList(), message = null, addedDeviceId = null) }
+        val wait = guard.tryStart(clockMs())
+        if (wait > 0) {
+            val secs = ((wait + 999) / 1000).toInt()
+            _state.update { it.copy(phase = ScanPhase.THROTTLED, message = "Android allows only 5 scans per 30 seconds. You can scan again in $secs s.") }
+            return
+        }
+        aggregator.clear(); reported.clear()
+        _state.update { it.copy(phase = ScanPhase.SCANNING, secondsLeft = scanTimeoutSeconds, devices = emptyList(), message = null, addedDeviceId = null) }
         scanJob = viewModelScope.launch {
-            scanner.scan()
-                .catch { e -> _state.update { it.copy(message = e.message ?: "Scan failed") } }
-                .collect { list ->
-                    list.forEach { onSeen(it.address) }
-                    _state.update { it.copy(bands = list) }
+            scanner.advertisements()
+                .catch { e ->
+                    val text = when (e) {
+                        is SecurityException -> "Allow the Nearby devices permission to scan."
+                        else -> e.message ?: "Scan failed"
+                    }
+                    _state.update { it.copy(phase = ScanPhase.FAILED, message = text) }
                 }
-            finishScan()
+                .collect { ad ->
+                    aggregator.update(ad)
+                    publish()
+                }
         }
         timerJob = viewModelScope.launch {
             var left = scanTimeoutSeconds
@@ -84,45 +117,66 @@ class DevicesViewModel(
                 delay(1_000)
                 left--
                 _state.update { it.copy(secondsLeft = left) }
+                publish() // refreshes "not seen for a while" even when nothing advertises
             }
-            stopScan()
-            _state.update { s ->
-                if (s.bands.isEmpty() && s.message == null) s.copy(message = "No band found. Check the troubleshooting steps and try again.") else s
-            }
+            finish()
         }
     }
 
-    fun stopScan() {
-        scanJob?.cancel(); scanJob = null
-        timerJob?.cancel(); timerJob = null
-        finishScan()
+    private fun publish() {
+        val list = aggregator.snapshot(clockMs())
+        list.forEach { d -> if (d.isCandidate && reported.add(d.address)) onSeen(d.address) }
+        _state.update { it.copy(devices = list) }
     }
 
-    private fun finishScan() { _state.update { it.copy(scanning = false, secondsLeft = 0) } }
+    /** Stops the scan, keeping the results on screen. */
+    fun stopScan() = finish()
 
-    /** Saves a profile for [band] (needs the repository). */
-    fun add(band: ScannedBand) {
+    private fun finish() {
+        scanJob?.cancel(); scanJob = null
+        timerJob?.cancel(); timerJob = null
+        _state.update { s ->
+            if (s.phase != ScanPhase.SCANNING) return@update s.copy(secondsLeft = 0)
+            val msg = when {
+                s.candidates.isNotEmpty() -> null
+                s.unrecognisedXiaomi.isNotEmpty() -> "Xiaomi devices were found, but none was recognised as a supported band. See below."
+                else -> "No band found. Wake the band, keep it close, close Mi Fitness, and check the troubleshooting steps."
+            }
+            s.copy(phase = ScanPhase.FINISHED, secondsLeft = 0, message = s.message ?: msg)
+        }
+    }
+
+    fun setShowOtherDevices(show: Boolean) = _state.update { it.copy(showOtherDevices = show) }
+
+    /** Saves a profile for [device] (needs the repository); the identified model id is stored with it. */
+    fun add(device: DiscoveredDevice) = save(device.name, device.address, device.identification.model?.id)
+
+    /** Saves a profile for a band chosen in the system companion-device picker. */
+    fun addFromPicker(name: String?, address: String) {
+        val model = name?.let { n -> BandCatalog.models.firstOrNull { it.matchesName(n.trim()) } }
+        save(name, address, model?.id)
+    }
+
+    private fun save(name: String?, address: String, modelId: String?) {
         val repo = repository ?: return
         stopScan()
         viewModelScope.launch {
-            val d = repo.add(band.name, band.address)
+            val d = repo.add(name, address, modelId)
             _state.update { it.copy(addedDeviceId = d.id) }
         }
     }
 
-    /** Saves a profile for a band chosen in the system companion-device picker. */
-    fun addFromPicker(name: String?, address: String) = add(ScannedBand(name, address, rssi = 0))
-
     fun consumeAdded() { _state.update { it.copy(addedDeviceId = null) } }
 
-    fun inspect(band: ScannedBand) {
+    fun inspect(device: DiscoveredDevice) {
+        val g = gatt ?: return
         if (_state.value.inspecting != null) return
         stopScan()
-        _state.update { it.copy(inspecting = band.address, inspection = null, inspectedAddress = band.address) }
+        _state.update { it.copy(inspecting = device.address, inspection = null, inspectedAddress = device.address) }
         viewModelScope.launch {
-            connectedDevice.value = band.name ?: "Band"
+            connectedDevice.value = device.name ?: "Band"
             val outcome = try {
-                gatt.inspect(band.address)
+                g.inspect(device.address)
             } finally {
                 connectedDevice.value = null
             }
@@ -134,8 +188,8 @@ class DevicesViewModel(
 
     companion object {
         fun factory(
-            scanner: BandScanner,
-            gatt: GattConnection,
+            scanner: AdvertisementSource,
+            gatt: GattConnection?,
             connectedDevice: MutableStateFlow<String?>,
             repository: DeviceRepository? = null,
             onSeen: (String) -> Unit = {},

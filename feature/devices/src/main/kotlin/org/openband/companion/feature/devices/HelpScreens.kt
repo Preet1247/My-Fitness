@@ -12,6 +12,8 @@ import org.openband.companion.core.designsystem.OBCard
 import org.openband.companion.core.designsystem.OBScaffold
 
 val TROUBLESHOOTING_STEPS: List<Pair<String, String>> = listOf(
+    "The band is not busy with another phone app" to "A band that is connected to Mi Fitness usually stops advertising, so no other app can find it. Temporarily force-stop Mi Fitness (Settings → Apps → Mi Fitness → Force stop) and scan again. This does not change Mi Fitness or its data; it reconnects when you open it again.",
+    "Look under \"Other Bluetooth devices\"" to "Smart Band 10 and 11 are found by their advertised name and may appear over Bluetooth Classic or Bluetooth LE. If your band shows up there under a different name, it is a model or firmware OpenBand does not recognise yet: note its exact name for a bug report.",
     "Bluetooth is on" to "Open quick settings and make sure Bluetooth is enabled. OpenBand reconnects by itself when it comes back on.",
     "Permissions are granted" to "OpenBand needs the Nearby devices permission (Android 12 and newer) or Location (Android 11 and older, with location services on). Check Diagnostics.",
     "The band is not connected to the Mi Fitness app at the same time" to "A band talks to one app at once. Close Mi Fitness completely (and turn off its Bluetooth connection) before connecting from OpenBand. OpenBand never changes Mi Fitness.",

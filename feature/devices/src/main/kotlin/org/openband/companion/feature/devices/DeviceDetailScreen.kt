@@ -1,5 +1,7 @@
 package org.openband.companion.feature.devices
 
+import org.openband.companion.core.bluetooth.discovery.Stage
+import org.openband.companion.core.bluetooth.discovery.Support
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -120,6 +122,23 @@ fun DeviceDetailScreen(ui: DeviceDetailUi, actions: DeviceDetailActions, onBack:
                 "A capability is marked Verified only after it has been confirmed on your band. None have been yet.",
                 Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+
+        ui.model?.let { m ->
+            SectionHeader("${m.displayName} compatibility")
+            OBCard(Modifier.fillMaxWidth()) {
+                m.stages.forEach { st ->
+                    KeyValueRow(st.stage.label, st.support.label, valueColor = when (st.support) {
+                        Support.SUPPORTED -> MaterialTheme.health.success
+                        Support.BLOCKED -> MaterialTheme.colorScheme.error
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    })
+                }
+                Text(
+                    m.status(Stage.AUTHENTICATION).note,
+                    Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
 
         SectionHeader("Battery")

@@ -1,0 +1,94 @@
+package org.openband.companion.core.bluetooth.discovery
+
+/**
+ * Band models OpenBand recognises. Order matters: specific models first, the generic Xiaomi entry last.
+ * Every identification fact cites its evidence (docs/REA/BAND10_11_PUBLIC_RESEARCH.md, DEVICE_DISCOVERY.md).
+ * Stage status is honest: nothing here is SUPPORTED until confirmed on real hardware.
+ *
+ * To add a model: append a [BandModel] before [GENERIC]; no scanner or UI change is needed.
+ */
+object BandCatalog {
+    private fun rx(p: String) = Regex(p, RegexOption.IGNORE_CASE)
+
+    private const val DISCOVERY_NOTE =
+        "Found by BLE scan and Bluetooth Classic inquiry with no service filter. Not yet seen by OpenBand on a real band."
+    private const val AUTH_NOTE =
+        "Needs the band's pairing key. Public projects use the 16-byte key made when Mi Fitness binds the band (from the " +
+            "user's own Xiaomi account). Whether this band can be bound locally without the cloud is UNKNOWN until a " +
+            "Bluetooth capture of the official app pairing is available. OpenBand does not bypass this."
+    private const val NEEDS_AUTH = "Requires authentication first."
+
+    private fun afterAuth(): List<StageStatus> = listOf(
+        StageStatus(Stage.DEVICE_INFO, Support.BLOCKED, "$NEEDS_AUTH Battery and firmware are only readable in an authenticated session."),
+        StageStatus(Stage.NOTIFICATIONS, Support.BLOCKED, "$NEEDS_AUTH Filter settings exist in the app; forwarding payload format UNKNOWN."),
+        StageStatus(Stage.HEALTH_DATA, Support.BLOCKED, "$NEEDS_AUTH Health file layouts UNKNOWN for this model."),
+        StageStatus(Stage.SYNC, Support.BLOCKED, "$NEEDS_AUTH Sync queue and storage are ready in the app."),
+    )
+
+    val BAND_10 = BandModel(
+        id = "xiaomi-smart-band-10",
+        displayName = "Xiaomi Smart Band 10",
+        family = ProtocolFamily.XIAOMI_SPP,
+        // Name followed by 4 hex characters; suffix optional in case a firmware omits it. "10 Pro" deliberately excluded.
+        namePatterns = listOf(rx("Xiaomi Smart Band 10( [0-9A-F]{4})?")),
+        evidence = listOf(
+            "Name `Xiaomi Smart Band 10 XXXX` (4 hex): OBSERVED in two independent Gadgetbridge forks (MiBand10Coordinator); upstream source BLOCKED from this environment.",
+            "Transport Bluetooth Classic SPP (0x1101): OBSERVED (forks, user issue). Not seen on hardware by OpenBand.",
+            "Model numbers M2459B1 / M2457B1: each seen in one source only (INFERRED).",
+        ),
+        stages = listOf(
+            StageStatus(Stage.DISCOVERY, Support.IMPLEMENTED_UNVERIFIED, DISCOVERY_NOTE),
+            StageStatus(Stage.IDENTIFICATION, Support.IMPLEMENTED_UNVERIFIED, "Advertised name pattern (OBSERVED in public projects); Xiaomi BLE data raises confidence when present."),
+            StageStatus(
+                Stage.CONNECTION, Support.NOT_YET,
+                "Public projects talk to Band 10 over Bluetooth Classic SPP. OpenBand's link is BLE only; an SPP link needs bonding, " +
+                    "which is not added until the protocol is verified. 'Inspect services' only helps if the band also exposes BLE.",
+            ),
+            StageStatus(Stage.AUTHENTICATION, Support.BLOCKED, AUTH_NOTE),
+        ) + afterAuth(),
+    )
+
+    val BAND_11 = BandModel(
+        id = "xiaomi-smart-band-11",
+        displayName = "Xiaomi Smart Band 11",
+        family = ProtocolFamily.UNKNOWN,
+        namePatterns = listOf(rx("Xiaomi Smart Band 11( [0-9A-F]{4})?")),
+        evidence = listOf(
+            "Name `Xiaomi Smart Band 11 XXXX`: OBSERVED in one third-party Gadgetbridge fork and its README (a real band's broadcast). Upstream regex UNKNOWN.",
+            "Transport (BLE V2 or Classic SPP): UNKNOWN. Not assumed to match Band 10.",
+            "Model numbers M2617B1 (NFC, regulator listings) / M2616B1 (rumoured): INFERRED.",
+        ),
+        stages = listOf(
+            StageStatus(Stage.DISCOVERY, Support.IMPLEMENTED_UNVERIFIED, DISCOVERY_NOTE),
+            StageStatus(Stage.IDENTIFICATION, Support.IMPLEMENTED_UNVERIFIED, "Advertised name pattern from a single public source (OBSERVED); Xiaomi BLE data raises confidence when present."),
+            StageStatus(
+                Stage.CONNECTION, Support.PARTIAL,
+                "Transport UNKNOWN. If the band advertises over BLE, OpenBand can open a read-only GATT connection and list the " +
+                    "0xFE95 service ('Inspect services'), which tells us which protocol it uses. Not tested on a Band 11.",
+            ),
+            StageStatus(Stage.AUTHENTICATION, Support.BLOCKED, AUTH_NOTE),
+        ) + afterAuth(),
+    )
+
+    /** Any other Xiaomi/Mi/Redmi band name (e.g. 10 Pro, regional names): listed so it is not silently hidden. */
+    val GENERIC = BandModel(
+        id = "xiaomi-band-unlisted",
+        displayName = "Xiaomi band (unlisted model)",
+        family = ProtocolFamily.UNKNOWN,
+        namePatterns = listOf(rx("(Xiaomi|Mi|Redmi) (Smart )?Band\\b.*")),
+        evidence = listOf("Generic name match only (INFERRED). Model-specific behaviour UNKNOWN."),
+        stages = listOf(
+            StageStatus(Stage.DISCOVERY, Support.IMPLEMENTED_UNVERIFIED, DISCOVERY_NOTE),
+            StageStatus(Stage.IDENTIFICATION, Support.PARTIAL, "Recognised as a Xiaomi band by name only; exact model not catalogued."),
+            StageStatus(Stage.CONNECTION, Support.PARTIAL, "Read-only BLE inspection only, if the band uses BLE."),
+            StageStatus(Stage.AUTHENTICATION, Support.BLOCKED, AUTH_NOTE),
+        ) + afterAuth(),
+    )
+
+    val models: List<BandModel> = listOf(BAND_10, BAND_11, GENERIC)
+
+    /** Models shown in the "Supported models" card (the generic fallback is not a product). */
+    val featured: List<BandModel> = listOf(BAND_10, BAND_11)
+
+    fun byId(id: String?): BandModel? = models.firstOrNull { it.id == id }
+}

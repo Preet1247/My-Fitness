@@ -37,6 +37,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.openband.companion.core.bluetooth.BandScanner
+import org.openband.companion.core.bluetooth.ClassicDiscovery
+import org.openband.companion.core.bluetooth.CombinedDiscovery
 import org.openband.companion.core.bluetooth.BlePermissions
 import org.openband.companion.core.bluetooth.BluetoothAvailability
 import org.openband.companion.core.bluetooth.CompanionAssociation
@@ -152,7 +154,7 @@ fun DevicesFlow(
         Page.ADD -> {
             val vm: DevicesViewModel = viewModel(
                 factory = DevicesViewModel.factory(
-                    BandScanner(context), GattConnection(context), connectedDevice, module.repository, module::noteSeen, CompanionAssociation.isSupported(context),
+                    CombinedDiscovery(BandScanner(context), ClassicDiscovery(context)), GattConnection(context), connectedDevice, module.repository, module::noteSeen, CompanionAssociation.isSupported(context),
                 ),
             )
             DevicesScreen(
