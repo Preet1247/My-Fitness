@@ -1,5 +1,14 @@
 # Release notes
 
+## 0.7.3 (versionCode 10) — 2026-12-06 — clearer messages from the second Band 10 log
+APK: `release/OpenBand-0.7.3-offline-debug.apk`. No new permissions.
+- "Band not found" now says the band may be busy with Mi Fitness or Gadgetbridge (seen in your second log) and to
+  close those apps first. Troubleshooting and pairing help updated the same way.
+- Authentication key text: explains that every re-pair in Mi Fitness gives the band a new key and the old one stops
+  working (observed twice in your log); no longer says it waits for "a Bluetooth log".
+- Connection log shows the last 12 entries (was 8), so the "Standard Bluetooth info" line stays visible.
+- Band 11 entry notes that no Band 11 traffic has been captured yet.
+
 ## 0.7.2 (versionCode 9) — 2026-12-05 — first real reading from a Smart Band 10
 APK: `release/OpenBand-0.7.2-offline-debug.apk`. No new permissions.
 - **Confirmed on your Band 10 (user test of 0.7.1):** discovery, identification, the read-only Bluetooth link, and the

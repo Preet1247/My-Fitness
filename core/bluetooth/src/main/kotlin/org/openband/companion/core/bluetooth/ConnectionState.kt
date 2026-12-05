@@ -4,7 +4,11 @@ package org.openband.companion.core.bluetooth
 enum class ErrorKind(val explanation: String, val retriable: Boolean) {
     BLUETOOTH_OFF("Bluetooth is turned off. Turn it on and OpenBand will reconnect.", true),
     PERMISSION_MISSING("OpenBand does not have the Bluetooth permission. Grant it in the app's system settings.", false),
-    BAND_NOT_FOUND("The band was not seen nearby. Move it closer to the phone and make sure it is awake.", true),
+    BAND_NOT_FOUND(
+        "The band was not seen nearby. It may be busy with another app (Mi Fitness or Gadgetbridge): close those apps " +
+            "and tap Connect. Otherwise move it closer to the phone and make sure it is awake.",
+        true,
+    ),
     CONNECT_TIMEOUT("The band did not answer in time. It may be out of range or connected to another phone or app (such as Mi Fitness).", true),
     DISCOVERY_TIMEOUT("The band connected but did not list its services in time.", true),
     GATT_ERROR_133("Android reported a generic Bluetooth error (133). This usually clears after toggling Bluetooth or moving closer.", true),

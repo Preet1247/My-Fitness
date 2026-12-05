@@ -132,8 +132,8 @@ fun DeviceDetailScreen(ui: DeviceDetailUi, actions: DeviceDetailActions, onBack:
             Text(
                 "Your band's own 16-byte key. It is stored encrypted on this phone only (Android Keystore), never in " +
                     "backups, exports or logs, and is deleted when you forget the device. OpenBand does not sign in to " +
-                    "Xiaomi or download keys. Authentication with the band stays switched off until it is confirmed " +
-                    "with a Bluetooth log, so a stored key does not change what the band shares yet.",
+                    "Xiaomi or download keys. Every time the band is paired again in Mi Fitness it gets a new key and " +
+                    "the old one stops working. OpenBand does not use the key yet, so storing it changes nothing on the band.",
                 Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -210,7 +210,7 @@ fun DeviceDetailScreen(ui: DeviceDetailUi, actions: DeviceDetailActions, onBack:
         OBCard(Modifier.fillMaxWidth()) {
             if (ui.log.isEmpty()) Text("No connection attempts yet.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             val fmt = remember { DateFormat.getTimeInstance(DateFormat.MEDIUM) }
-            ui.log.take(8).forEach { KeyValueRow(it.text, fmt.format(Date(it.timeMs))) }
+            ui.log.take(12).forEach { KeyValueRow(it.text, fmt.format(Date(it.timeMs))) }
         }
 
         SettingsGroup(header = "Help") {

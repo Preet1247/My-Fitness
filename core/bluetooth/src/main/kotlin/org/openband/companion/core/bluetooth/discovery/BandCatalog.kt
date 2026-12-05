@@ -74,6 +74,7 @@ object BandCatalog {
             "Transport (BLE V2 or Classic SPP): UNKNOWN. Not assumed to match Band 10.",
             "Model numbers M2617B1 (NFC, regulator listings) / M2616B1 (rumoured): INFERRED.",
             "MiBeacon product id: UNKNOWN (no Band 11 identifier in Mi Fitness 9.8.348i).",
+            "No Band 11 traffic in the two user captures so far (both Band 10). Band 10 findings are not assumed to apply.",
         ),
         stages = listOf(
             StageStatus(Stage.DISCOVERY, Support.IMPLEMENTED_UNVERIFIED, DISCOVERY_NOTE),

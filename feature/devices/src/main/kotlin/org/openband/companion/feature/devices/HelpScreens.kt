@@ -16,7 +16,7 @@ val TROUBLESHOOTING_STEPS: List<Pair<String, String>> = listOf(
     "Look under \"Other Bluetooth devices\"" to "Smart Band 10 and 11 are found by their advertised name and may appear over Bluetooth Classic or Bluetooth LE. If your band shows up there under a different name, it is a model or firmware OpenBand does not recognise yet: note its exact name for a bug report.",
     "Bluetooth is on" to "Open quick settings and make sure Bluetooth is enabled. OpenBand reconnects by itself when it comes back on.",
     "Permissions are granted" to "OpenBand needs the Nearby devices permission (Android 12 and newer) or Location (Android 11 and older, with location services on). Check Diagnostics.",
-    "The band is not connected to the Mi Fitness app at the same time" to "A band talks to one app at once. Close Mi Fitness completely (and turn off its Bluetooth connection) before connecting from OpenBand. OpenBand never changes Mi Fitness.",
+    "No other band app is using it" to "A band talks to one app at once. Close Mi Fitness and any other band app such as Gadgetbridge (swipe them away from recent apps) before connecting from OpenBand. OpenBand never changes those apps.",
     "The band is close and awake" to "Stay within 1 to 2 metres and raise your wrist so the band screen is on. Thick walls or a phone in a pocket on the far side of the body weaken the signal.",
     "Restart Bluetooth" to "Switch Bluetooth off, wait five seconds, switch it on. This clears Android's stale connection state, which is the usual fix for error 133.",
     "Forget and add the band again" to "Open the device, choose Forget this device, then use Add device. This removes only OpenBand's saved profile, never the band or other apps.",
@@ -28,7 +28,7 @@ val PAIRING_STEPS: List<Pair<String, String>> = listOf(
     "Turn on Bluetooth" to "OpenBand asks for permission the first time it scans. On Android 12 and newer this is Nearby devices only; no location is used.",
     "Open Add device and scan" to "Hold the band within arm's reach with its screen on. Bands appear with a signal strength indicator.",
     "Choose your band" to "Tap Add on your band. Only the last four characters of its address are shown in the app. You can also use the system picker if your phone offers it.",
-    "Connect from the device screen" to "Tap Connect. Today OpenBand can only reach the connected, read-only state: authentication is not supported yet, so no health data is transferred.",
+    "Connect from the device screen" to "Tap Connect. Today OpenBand reaches the connected, read-only state and reads the battery level if the band offers it; authentication is not supported yet, so no health data is transferred.",
 )
 
 @Composable
