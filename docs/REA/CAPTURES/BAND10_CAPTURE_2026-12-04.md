@@ -60,3 +60,14 @@ The first bind attempt failed at the server (`confirmBind fail message = server 
   services not listed to OpenBand, no answer, or refused. 0.7.1 writes the outcome of each read to the connection log.
   Second test (0.7.1, 2026-12-05): **battery level read successfully** from 0x180F/0x2A19 without any Xiaomi session
   (VERIFIED by the user's screenshot); firmware/model still empty (cause in the connection log, not yet reported).
+
+## 6. Second capture (2026-12-06, same band, same phone)
+Raw bug report not committed. Identifiers redacted.
+| Finding | Label | Evidence |
+|---|---|---|
+| Mi Fitness bound the band again at 10:08 and at 10:25 (bind/hello → bind/ecdh → bind/bind each time). Every bind creates a new key. | OBSERVED | app log + subtypes 17/18/19/25 on RFCOMM |
+| Three Mi Fitness reconnects in between used only subtypes 26/27 and ended "device ready", with no server call. | OBSERVED | app log `WearAuth … verify sign success`, no `/healthapp/` request |
+| Gadgetbridge (installed by the user) opened RFCOMM channel 5, completed version hello and session config, sent the phone nonce and received the band's nonce + 32-byte HMAC, then logged `Watch hmac mismatch` and disconnected (4 attempts, 10:15–10:18). | OBSERVED | Gadgetbridge log `XiaomiAuthService` |
+| Interpretation: the key entered in Gadgetbridge did not match the band's current key (most likely fetched before the 10:08 re-bind, or mistyped). | INFERRED | |
+| The band's HMAC in subtype 26 lets a phone check a key **without** completing authentication or changing anything on the band — the read-only key check planned for OpenBand. | INFERRED (matches public protocol) | |
+| OpenBand's BLE reconnect at 10:13–10:16 reported BAND_NOT_FOUND while Mi Fitness and Gadgetbridge were using the band. | OBSERVED | `OpenBandBle` log |
